@@ -753,7 +753,7 @@ const DEFAULT_ROUTINES = {
       {n:"Flexiones", skill:true, log:true},
     ]},
   ]},
-  yogaAM:{nombre:"Yoga AM · despertar", emoji:"☀️", yoga:true, blocks:[
+  yogaAM:{nombre:"Yoga · despertar y energía", emoji:"☀️", yoga:true, blocks:[
     {t:"☀️ Para despertar (~12 min)", ex:[
       {n:"De pie: brazos arriba y respiración profunda", d:"5 respiraciones"},
       {n:"Gato-vaca", d:"8 ciclos"},
@@ -766,7 +766,7 @@ const DEFAULT_ROUTINES = {
       {n:"Postura del niño", d:"5 respiraciones"},
     ]},
   ]},
-  yoga:{nombre:"Yoga PM · recuperar y dormir", emoji:"🌙", yoga:true, blocks:[
+  yoga:{nombre:"Yoga · calma y estirar", emoji:"🌙", yoga:true, blocks:[
     {t:"🌙 Para soltar el día (~20 min)", ex:[
       {n:"Respiración 4-6 (inhala en 4, exhala en 6)", d:"2 min"},
       {n:"Gato-vaca muy lento", d:"8 ciclos"},
@@ -1434,7 +1434,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 28 nov (2) · planificación";
+const APP_VERSION="versión 29 nov · yoga";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1577,6 +1577,7 @@ function checkRoutinesUpdate(){
     data.gymOrder=["gymA2","gymD2","gymC2","gymB2"];data.rotReset=todayStr();
     data.migSwapBD=true;save();}
   // 27 nov: fondos en anillas pasan a skill con niveles (en las rutinas donde estén)
+  if(!data.migYogaMix){if(data.routines.yoga)data.routines.yoga.nombre="Yoga · calma y estirar";if(data.routines.yogaAM)data.routines.yogaAM.nombre="Yoga · despertar y energía";data.migYogaMix=true;save();}
   if(!data.migFondosA){const N="Fondos en anillas";Object.values(data.routines).forEach(R=>R.blocks.forEach(bl=>bl.ex.forEach(e=>{if(e.n===N){e.skill=true;e.log=true;delete e.tipo;delete e.d;}})));
     if(data.libEdits&&data.libEdits[N])delete data.libEdits[N];buildLib();data.migFondosA=true;save();}
   // 17 nov: "Jalón al pecho o dominada asistida" pasa a llamarse solo "Jalón al pecho" (rutinas, historial, borradores y niveles)
@@ -2737,11 +2738,11 @@ function hoyToca(){
   const hechas=del(todayStr()).filter(s=>s.tipo!=="casaMini"),ys=del(ayer);
   if(hechas.length){const hecho=`Hiciste ${hechas.map(s=>sinEmoji(s.tipo)).join(" y ")}.`;
     return hechas.some(s=>YOGA.includes(s.tipo))?{t:"Hoy ya entrenaste ✅",s:hecho+" Ahora a descansar.",go:"hist",b:"Ver historial"}
-      :{t:"Hoy ya entrenaste ✅",s:hecho+" Si te quedan ganas, yoga PM.",go:"yogaC",b:"Abrir yoga"};}
+      :{t:"Hoy ya entrenaste ✅",s:hecho+" Si te quedan ganas, yoga suave.",go:"yogaC",b:"Abrir yoga"};}
   if((dow===1&&now.getHours()<12)||(dow===5&&now.getHours()<18))
     return {t:"Hoy te toca: clase de handstand",s:`Hoy hay clase a las ${dow===1?'11:00':'17:00'}.`,go:"clase",b:"Registrar clase"};
   const terreno=ys.find(s=>s.tipo==="caminata"&&(sessMin(s)>=120||(s.desn||0)>=300));
-  if(terreno)return {t:"Hoy te toca: yoga PM o descanso",s:"Ayer hiciste un terreno fuerte: toca recuperar.",go:"yogaC",b:"Abrir yoga"};
+  if(terreno)return {t:"Hoy te toca: yoga suave o descanso",s:"Ayer hiciste un terreno fuerte: toca recuperar.",go:"yogaC",b:"Abrir yoga"};
   const m=metas(),faltaGym=m.gym<m.gymMeta,faltaCasa=m.casa<m.casaMeta,arriba=ys.find(s=>isUpper(s.tipo)),ayerGym=ys.find(s=>isGym(s.tipo));
   const g=nextGym(),c=nextCasa(),nG=sinEmoji(g),nC=sinEmoji(c);
   const resto=(x,n)=>`te ${n===1?'falta':'faltan'} ${n} ${x}`;
@@ -2784,7 +2785,7 @@ function renderEntreno(){
     ${mrow(cT,"stretching","ic-teal","Entrenamiento en casa",cD?`⏳ ${esc(sinEmoji(cD))} en curso, sin guardar`:`${esc(sinEmoji(cT))} · ~1 hora`)}
     ${mrow("clase","hand-stop","ic-amber","Clase de handstand","lun 11:00 · vie 17:00")}
     ${mrow("esc","mountain","ic-gray","Escalada","Muro o roca · duración")}
-    ${mrow("yogaC","yoga","ic-green","Yoga","Video AM despertar · PM dormir")}
+    ${mrow("yogaC","yoga","ic-green","Yoga","15–45 min · según tu ánimo")}
     ${mrow("caminata","trekking","ic-amber","Caminata / terreno","Altura, desnivel, mochila")}
     ${mrow("natacion","swimming","ic-blue","Natación","Minutos e intensidad")}
   </div>
@@ -2879,41 +2880,85 @@ function renderEsc(){
     const gr=(document.getElementById("eGr").value||"").trim(),nota=(document.getElementById("eNota").value||"").trim();
     saveActividad({tipo:t,dur:Math.round(m),grado:gr,nota,logs:[{n:t==="escaladaR"?"Roca":"Muro",v:[`${Math.round(m)} min`,gr?`grado máx ${gr}`:"",nota].filter(Boolean).join(" · ")}]});};
 }
-// Videos de yoga: cambian cada lunes (rotan desde el lunes 5 oct 2026); "otro video" pasa al siguiente.
-// [id de YouTube, título, canal, minutos]
-const VIDEOS={
-  yogaAM:[["p81lnqtkZcA","Yoga para despertar","Xuan Lan",11],["NTdH0g0OtZQ","Yoga al despertar","Elena Malova",16],
-    ["g1XWiZ6Ejbs","Yoga por la mañana","Anabel Otero",16],["ncIxxUpyfoc","Yoga por la mañana","Xuan Lan",14],
-    ["v1c_hMWT7bs","Empieza tu día con buena energía","Elena Malova",16],["vV-Y8euGt6U","Tu clase perfecta para despertar","Anabel Otero",14],
-    ["BOonFDQ4TeY","Yoga para estirar por la mañana","Xuan Lan",14],["mFgylJueFcI","15 minutos de yoga para despertar","Anabel Otero",16]],
-  yoga:[["kK_UWE_f-s0","Yoga para dormir: asanas para un buen descanso","Xuan Lan",13],["_ycYIPNszMo","Yoga suave para dormir y descansar","Elena Malova",21],
-    ["i2WsfawlmTY","Yoga en la cama para dormir","Anabel Otero",11],["CYNQHZBytPk","Yoga para dormir mejor","Xuan Lan",17],
-    ["HNQb13WqfW8","Estiramientos para dormir","Elena Malova",15],["3iM4Rb2ub7I","Yoga para preparar una buena noche de sueño","Xuan Lan",12],
-    ["Xl147xXUDxM","Para dormir, relajar, anti stress","Elena Malova",20],["q6Ae0fiCS0I","Yoga Nidra para descanso profundo","Anabel Otero",22]],
-};
+// Videos de yoga (29 nov): mezcla de 4 profes, siempre en el piso, 15–45 min. Se elige por tiempo y ánimo.
+// [id de YouTube, título, minutos, ánimo, profe]
+const YV=[
+// 😌 calma
+["haK4j1GImrg","Pausa suave: respira y encuentra calma",18,"calma","BB"],["DOTjY5EYtrE","Somático: calma el sistema nervioso",19,"calma","BB"],
+["Z1NUE89L1r0","Estiramiento antes de dormir",20,"calma","BB"],["qT9Ria9ykPk","Somático: soltar emociones",29,"calma","BB"],["xmhGBojf7lA","Soltar profundo",33,"calma","BB"],
+["CYNQHZBytPk","Yoga para dormir mejor",17,"calma","XL"],["n7lCllJWrnE","Equilibra tu sistema nervioso",18,"calma","XL"],["_CuQq__8b8Q","Restaurativo para el estrés y la ansiedad",24,"calma","XL"],
+["pouBvdEttvk","Yoga para el sistema nervioso",29,"calma","XL"],["Tb-rps9hz_I","Yoga calmante para dormir",31,"calma","XL"],["mpdCwD-l_wI","Restaurativo suave para soltar tensiones",33,"calma","XL"],["npi8li3PQy0","Yoga somático para conectar con tus emociones",39,"calma","XL"],
+["HNQb13WqfW8","Relájate y duerme mejor",15,"calma","EM"],["9WzcHb7n0h8","Estiramientos relajantes y suaves",16,"calma","EM"],["Xl147xXUDxM","Para relajar, anti stress",20,"calma","EM"],["_ycYIPNszMo","Yoga ultra suave para el agotamiento",21,"calma","EM"],
+["t8tDOONGbes","Yin yoga suave para calmar la mente",36,"calma","AO"],["O_v9-Xxi57c","Calmar el sistema nervioso y soltar tensión",37,"calma","AO"],["B8Ljq1COmA8","Yoga somático para liberar estrés",37,"calma","AO"],
+// 🌿 estirar
+["7-n-ZEPdu6g","Estirar después de entrenar",15,"estirar","BB"],["EIhI8hnHib8","Movilidad profunda de cadera",17,"estirar","BB"],["TXDdwX9KcRM","Abrir piernas y caderas",21,"estirar","BB"],
+["7UIQBLamjoU","Estiramiento profundo · músculos tensos",31,"estirar","BB"],["1cXTX2VGsNY","Estiramiento completo para sentirte mejor",35,"estirar","BB"],
+["c0dwAikobXY","Full body stretch",21,"estirar","XL"],["zNFAGahd56E","Estirar la espalda baja",21,"estirar","XL"],["50FqAW6qzDo","Yoga para la flexibilidad",26,"estirar","XL"],
+["S--ZUkV6CCo","Flexibilidad y movilidad",33,"estirar","XL"],["rZSwz9XbORc","Yin yoga para estirar y relajar",37,"estirar","XL"],
+["jvc9eP2kmYo","Estiramiento de cuádriceps",17,"estirar","EM"],["uNHYLkwiJWQ","Relaja hombros y espalda",17,"estirar","EM"],["RYIEBCDD5_M","Estiramientos para isquios",22,"estirar","EM"],
+["IUb3uxoTkSM","Estiramientos de caderas",22,"estirar","EM"],["YY5L6yIXshw","Yin yoga para tu espalda",24,"estirar","EM"],["U_LL5T32WHY","Yoga para flexibilidad",28,"estirar","EM"],["_FyPtVmuAg0","Yoga para flexibilidad",40,"estirar","EM"],
+["KRmTaHxL4z4","Recuperar el cuerpo después de entrenar",30,"estirar","AO"],["JKRkMKbFEtU","Abrir caderas y soltar tensión profunda",39,"estirar","AO"],["W-gRqFPWFcg","Estirar piernas y caderas",40,"estirar","AO"],
+// ☀️ despertar
+["7W28BMK3UM8","Postura: abrir y realinear",15,"despertar","BB"],["EA-hG3Lz7ao","Estiramiento de mañana",18,"despertar","BB"],["wzFlRuhs8p0","Movilidad suave para despertar",26,"despertar","BB"],
+["do7mkKjVhcM","Yoga por la mañana con energía",17,"despertar","XL"],["1G-zvvgyBZI","Morning yoga en Vietnam",17,"despertar","XL"],["b4EbXuJ3nn8","Morning yoga: activa cuerpo y mente",21,"despertar","XL"],
+["gzruYTOnxHU","Morning yoga para despertar con energía",23,"despertar","XL"],["sXEFemssSwg","Yoga dinámico para despertar el cuerpo",32,"despertar","XL"],
+["NTdH0g0OtZQ","Yoga al despertar",16,"despertar","EM"],["v1c_hMWT7bs","Empieza tu día con buena energía",16,"despertar","EM"],["2L7MVPFGCGk","Yoga suave al despertar",23,"despertar","EM"],["meTXWJnEsb8","Yoga al despertar",27,"despertar","EM"],
+["g1XWiZ6Ejbs","Yoga por la mañana",16,"despertar","AO"],["mFgylJueFcI","Yoga para despertar",16,"despertar","AO"],["3qdlMt-7DkQ","Despertar todo el cuerpo y recuperar energía",35,"despertar","AO"],
+["WY-2BKzRU5U","Despertar tu energía con vitalidad",39,"despertar","AO"],["IEUqGC5p9DQ","Saludos al sol y meditación",41,"despertar","AO"],
+// 🔥 con energía
+["07IhBypTi1I","Power yoga para fortalecer",17,"fuerza","EM"],["jNy1WkDqEZE","Yoga dinámico para fuerza",23,"fuerza","EM"],["SujMTbrO16c","Fortalecer todo el cuerpo",28,"fuerza","EM"],
+["agymLioMNSI","Yoga para fuerza",30,"fuerza","EM"],["fCrX9fGsKgo","Yoga flow todo el cuerpo",35,"fuerza","EM"],["Gk_5fR8LqPg","Yoga equilibrado todo el cuerpo",37,"fuerza","EM"],
+["se_wLbAJLKs","Tonificar todo el cuerpo",24,"fuerza","XL"],["EYkjTi6cNng","Flow para un cuerpo fuerte",25,"fuerza","XL"],["ULcMN9BVmLU","Power yoga para activar tu energía",30,"fuerza","XL"],
+["aeLlp--bDEY","Yoga para un cuerpo sano y fuerte",33,"fuerza","XL"],["YxMAvJOUKsk","Vinyasa flow para liberar tensiones",44,"fuerza","XL"],
+["KsBucx5I7ew","Flow de cuerpo completo",31,"fuerza","BB"],["0wKdCQKf8bU","Cuerpo fuerte y flexible",41,"fuerza","BB"],["yBl8a22Z3xM","Fuerza y flexibilidad intermedio",45,"fuerza","BB"],
+["-OVeNBTj1vI","Tu yoga flow diario",32,"fuerza","AO"],["F8SGZBAr0Cs","Hatha yoga integral",46,"fuerza","AO"],// más (29 nov)
+["PVQ0uItjjiM","Yoga dinámico en 15 min",17,"fuerza","EM"],["MX08y-B2jCw","Yoga entretenido e intenso",18,"fuerza","EM"],["lDYs1SX3xTM","Yoga dinámico todo el cuerpo",16,"fuerza","EM"],
+["wyA2eDnLoGQ","Yoga para abdominales",17,"fuerza","EM"],["GjjdAfoTtfY","Vinyasa en 15 min",16,"fuerza","EM"],["iPkuZQmap7M","Yoga dinámico intenso para sudar",19,"fuerza","EM"],
+["xFdezQ2GLok","Vinyasa intensa todo el cuerpo",20,"fuerza","EM"],["zcOf13jCrBw","Yoga dinámico todo el cuerpo",23,"fuerza","EM"],["LjiBSynynIc","Power yoga al despertar",24,"fuerza","EM"],
+["Oag3TDB7cz4","Yoga al despertar: energía y ánimo",31,"despertar","EM"],["70lrYUrj9PY","Revitalizante por la mañana",32,"despertar","EM"],["vml_rMaQR0I","Rutina energizante al despertar",27,"despertar","EM"],
+["i8IPqoQS-6A","Saludo al sol · clase completa",41,"despertar","EM"],["bPEc_z6hjhI","Yoga por la mañana",39,"despertar","EM"],
+["bKhdTd98m1o","Yoga revitalizante por la mañana",23,"despertar","EM"],["y_i5j5T8GbQ","Estiramientos matutinos con energía",24,"despertar","EM"],
+["8-nOUCOA4Ak","Yoga activo por la mañana",15,"despertar","EM"],["CDgQR-u7px0","Yoga suave al despertar",18,"despertar","EM"],
+["8mEzeiY6OPU","Estiramiento para piernas",18,"estirar","EM"],["AWBSJ-kJFT0","Suelta caderas",17,"estirar","EM"],["zFBsdRx6tDs","Piernas y caderas",16,"estirar","EM"],["T-wFyHKWNk8","Espalda y apertura de pecho",17,"estirar","EM"],
+["o3GQdYW7fDY","Yin yoga para caderas",40,"estirar","EM"],["QrwGYk_eTys","Yin yoga: espalda y hombros",39,"estirar","EM"],["SmTlHORULsw","Abrir caderas",39,"estirar","EM"],
+["Rr7MQfzdq00","Estiramientos relajantes",22,"calma","EM"],["KCbu5Bb23HI","Para días de cuerpo cansado",20,"calma","EM"],["hPPZRNUjf9Q","Bajar ansiedad · somático suave",23,"calma","EM"],
+["j6p3_JEnwNw","Estiramiento relajante lento",21,"calma","EM"],["YIaZ-v76rvk","Yin yoga para soltar todo el cuerpo",43,"calma","EM"],["jdx9pfl0tBw","Saludo a la luna antes de dormir",42,"calma","EM"],["tBQ2GP50fNA","Yoga para dormir",37,"calma","EM"]];
+const YCH={BB:"Bendy Body (inglés)",XL:"Xuan Lan",EM:"Elena Malova",AO:"Anabel Otero"};
+const YDUR=[["15","~15",14,19.5],["20","~20",19.5,27],["30","~30",27,35.5],["40","40+",35.5,47]];
+const YMOOD=[["calma","😌 Cansada · calma"],["estirar","🌿 Estirar"],["despertar","☀️ Despertar"],["fuerza","🔥 Con energía"]];
+const YMET={calma:2,estirar:2.3,despertar:2.8,fuerza:3.5};
 let yogaOff=0;
-function videoSemana(t){const L=VIDEOS[t],w=Math.floor((new Date(mondayOf(new Date())+'T12:00:00')-new Date('2026-10-05T12:00:00'))/(7*86400000));
-  return L[(((w+yogaOff)%L.length)+L.length)%L.length];}
+function yogaLista(d,m){const [, ,lo,hi]=YDUR.find(x=>x[0]===d)||YDUR[1];let L=YV.filter(v=>v[3]===m&&v[2]>=lo&&v[2]<hi),cerca=false;
+  if(!L.length){const mid=(lo+hi)/2;L=YV.filter(v=>v[3]===m).sort((a,b)=>Math.abs(a[2]-mid)-Math.abs(b[2]-mid)).slice(0,3);cerca=true;}
+  // alterna profes y cambia el orden cada semana
+  const w=Math.floor((new Date(mondayOf(new Date())+'T12:00:00')-new Date('2026-10-05T12:00:00'))/(7*86400000));
+  const cnt={};L=L.map(v=>[v,cnt[v[4]]=(cnt[v[4]]||0)+1]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  const k=((w%L.length)+L.length)%L.length;return {L:L.slice(k).concat(L.slice(0,k)),cerca};}
 function renderYoga(){
-  const t=data.yogaModo||"yoga",v=videoSemana(t);
+  const d=data.yogaDur||"20",m=data.yogaMood||"calma",{L,cerca}=yogaLista(d,m),v=L[yogaOff%L.length];
+  const t=(m==="calma"||m==="estirar")?"yoga":"yogaAM";
   main.innerHTML=`${cicloTop(true)}
-  <div class="rhead th-yoga"><div class="rt">🧘 Yoga</div><div class="rm">${t==="yogaAM"?"Despertar el cuerpo: columna, caderas y hombros":"Soltar tensión, calmar el sistema nervioso y preparar el sueño"}</div></div>
-  <div class="seg"><button data-ym="yogaAM" class="${t==='yogaAM'?'active':''}">☀️ AM · despertar</button><button data-ym="yoga" class="${t==='yoga'?'active':''}">🌙 PM · dormir</button></div>
+  <div class="rhead th-yoga"><div class="rt">🧘 Yoga</div><div class="rm">Siempre en el piso. Elige según tu ánimo de hoy.</div></div>
   <div class="card">
-    <p class="small" style="margin:0 0 6px">${yogaOff?'Otro video':'Video de esta semana · cambia cada lunes'}</p>
+    <p class="small" style="margin:0 0 6px;font-weight:700">⏱️ ¿Cuánto tiempo tienes?</p>
+    <div class="chips" style="margin-bottom:12px">${YDUR.map(x=>`<button class="chip2 ${x[0]===d?'on':''}" data-yd="${x[0]}">${x[1]} min</button>`).join("")}</div>
+    <p class="small" style="margin:0 0 6px;font-weight:700">💭 ¿Cómo te sientes?</p>
+    <div class="chips" style="margin-bottom:12px">${YMOOD.map(x=>`<button class="chip2 ${x[0]===m?'on':''}" data-ymo="${x[0]}">${x[1]}</button>`).join("")}</div>
+    ${cerca?'<p class="small" style="margin:0 0 6px">No hay de ese largo con este ánimo: te muestro los más cercanos.</p>':''}
     <a class="yvid" href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt=""><span>▶</span></a>
-    <div class="yt">${esc(v[1])}</div><div class="small">${esc(v[2])} · ${v[3]} min · se abre en YouTube</div>
-    <button class="ulink" id="yOtro" style="text-align:left">otro video ›</button>
-    <div class="form" style="margin-top:8px"><label>⏱️ Minutos<input type="text" inputmode="numeric" id="yMin" value="${v[3]}"></label></div>
+    <div class="yt">${esc(v[1])}</div><div class="small">${esc(YCH[v[4]])} · ${v[2]} min · se abre en YouTube · ${yogaOff%L.length+1} de ${L.length}</div>
+    ${L.length>1?'<button class="ulink" id="yOtro" style="text-align:left">otro video ›</button>':''}
+    <div class="form" style="margin-top:8px"><label>⏱️ Minutos<input type="text" inputmode="numeric" id="yMin" value="${v[2]}"></label></div>
     <button class="btn" id="ySave">✓ Guardar yoga</button>
   </div>
   ${optList(t,"📝 Rutina escrita (sin video)")}`;
   bindTop();
-  main.querySelectorAll("[data-ym]").forEach(b=>b.onclick=()=>{data.yogaModo=b.dataset.ym;yogaOff=0;save();renderYoga();});
+  main.querySelectorAll("[data-yd]").forEach(b=>b.onclick=()=>{data.yogaDur=b.dataset.yd;yogaOff=0;save();renderYoga();});
+  main.querySelectorAll("[data-ymo]").forEach(b=>b.onclick=()=>{data.yogaMood=b.dataset.ymo;yogaOff=0;save();renderYoga();});
   main.querySelectorAll("[data-info]").forEach(el=>{el.onclick=e=>{e.preventDefault();openInfo(el.dataset.info);};});
-  document.getElementById("yOtro").onclick=()=>{yogaOff++;renderYoga();};
-  document.getElementById("ySave").onclick=()=>{const m=numv("yMin");if(!m){toast("Anota los minutos ⏱️");return;}
-    saveActividad({tipo:t,dur:Math.round(m),video:v[0],logs:[{n:"Video",v:`${v[1]} · ${v[2]}`}]});};
+  const yo=document.getElementById("yOtro");if(yo)yo.onclick=()=>{yogaOff++;renderYoga();};
+  document.getElementById("ySave").onclick=()=>{const mi=numv("yMin");if(!mi){toast("Anota los minutos ⏱️");return;}
+    saveActividad({tipo:t,dur:Math.round(mi),video:v[0],animo:m,kcal:Math.round(YMET[m]*pesoActual()*mi/60),logs:[{n:"Video",v:`${v[1]} · ${YCH[v[4]]}`}]});};
 }
 
 /* ---------- CAMINATA / TERRENO y NATACIÓN ---------- */
@@ -3485,7 +3530,7 @@ function mergeBackup(d){
   if(d.ciclo&&d.ciclo.starts){data.ciclo=data.ciclo||{starts:[]};data.ciclo.starts=[...new Set([...(data.ciclo.starts||[]),...d.ciclo.starts])].sort();}
   data.skillLv=data.skillLv||{};Object.entries(d.skillLv||{}).forEach(([k,v])=>{if(data.skillLv[k]==null)data.skillLv[k]=v;});
   data.libEdits=data.libEdits||{};Object.entries(d.libEdits||{}).forEach(([k,v])=>{if(!(k in data.libEdits))data.libEdits[k]=v;});
-  ["escModo","yogaModo"].forEach(k=>{if(d[k]&&!data[k])data[k]=d[k];});
+  ["escModo","yogaModo","yogaDur","yogaMood"].forEach(k=>{if(d[k]&&!data[k])data[k]=d[k];});
   return n;
 }
 function exportProgress(){
