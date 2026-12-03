@@ -787,8 +787,8 @@ const FOCUS={gymA:"Cuádriceps + abdomen · dominadas",gymB:"Glúteos y femorale
 const MUSC={
   gymA2:["🧗 Dorsales · bíceps · espalda media","🔥 Abdomen"],
   gymB2:["🦵 Cuádriceps · glúteos · pantorrillas","🔥 Abdomen"],
-  gymC2:["🤸 Handstand","💪 Pecho · hombros · tríceps","🔥 Compresión (L-sit)"],
-  gymD2:["🍑 Glúteos · femorales · aductores","🔥 Abdomen"],
+  gymC2:["🤸 Handstand","💪 Pecho · hombros · tríceps","🔥 L-sit + circuito de abdomen"],
+  gymD2:["🍑 Glúteos · femorales","🔥 Abdomen"],
   casa4:["🤸 Handstand libre · pike · L en la pared · rana","🧗 Negativas en la barra","🔥 Circuito de abdomen"],
   gymA:["🦵 Cuádriceps · glúteos · glúteo medio","🔥 Abdomen (recto y bajo)","🤸 Dorsales y bíceps (dominadas)"],
   gymB:["🦵 Glúteos · femorales · cuádriceps","🔥 Abdomen y core profundo","🤸 Tríceps y pecho (fondos)"],
@@ -928,7 +928,7 @@ const LIB_BASE={
     niveles:[
       {n:"Pies en bloques",d:"4 × 10 seg"},
       {n:"Pies en la pared (a la altura del ombligo)",d:"4 × 10 seg"},
-      {n:"Tuck en paralelas",d:"4 × 10 seg"},
+      {n:"Tuck en paralelas",d:"3 × 10-15 seg"},
       {n:"Una pierna estirada (alternando)",d:"3 × 10 seg c/pierna"},
       {n:"L-sit completo",d:"4 × 10 seg"},
     ],
@@ -1434,7 +1434,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 3 dic (2) · peso muerto de vuelta";
+const APP_VERSION="versión 3 dic (3) · gym equilibrado";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1599,6 +1599,39 @@ function checkRoutinesUpdate(){
         if(cur===bi)data.skillLv[N]=ci;else if(cur!=null&&cur>=ci&&cur<bi)data.skillLv[N]=cur+1;
         if(Array.isArray(E.err))E.err=E.err.filter(x=>!/banda/i.test(x));buildLib();}}
     data.migFondoBanda=true;save();}
+  // 3 dic (3): gym más equilibrado (bosquejo "semana completa" aprobado por Diana)
+  if(!data.migGymEq&&data.routines.gymA2&&data.routines.gymB2&&data.routines.gymC2&&data.routines.gymD2){
+    const R=data.routines;data.routinesBackup8=JSON.parse(JSON.stringify({gymA2:R.gymA2,gymB2:R.gymB2,gymC2:R.gymC2,gymD2:R.gymD2}));
+    const find=(Rt,n)=>{for(const bl of Rt.blocks){const i=bl.ex.findIndex(e=>typeof n==="string"?e.n===n:n.test(e.n));if(i>=0)return {bl,i,ex:bl.ex[i]};}return null;};
+    const abs=Rt=>Rt.blocks.findIndex(b=>/abdomen|compresi/i.test(b.t));
+    const fin=opc=>({t:opc?"🔥 Final · elige uno (opcional, si te queda energía)":"🔥 Final · elige uno",ex:[]});
+    const CARD={n:"Cardio: escaladora, elíptica o bici",d:"10 min",log:true,tipo:"min",rest:0};
+    // A · Tirón
+    let f=find(R.gymA2,"Jalón al pecho");if(f)f.ex.d="2 × 10";
+    if(!R.gymA2.blocks.some(b=>/^🔥 Final/.test(b.t))){const b=fin(true);
+      b.ex.push({n:"Metcon · AMRAP 6 min",d:"1 × máx · vueltas en 6 min · 5 burpees + 10 sentadillas + 10 zancadas atrás",log:true,tipo:"reps",rest:0},{...CARD});R.gymA2.blocks.push(b);}
+    // B · Pierna 2 (gymD2)
+    const P2=R.gymD2;f=find(P2,"Sentadilla sumo en steps");
+    if(f){f.bl.ex.splice(f.i,1);const ai=abs(P2),ob={t:"➕ Opcional (si te sobra tiempo)",ex:[f.ex]};P2.blocks.splice(ai>=0?ai:P2.blocks.length,0,ob);}
+    f=find(P2,/^Abducción acostada/);if(f)f.bl.ex[f.i]={n:"Abducción de cadera en polea",d:"3 × 12-15 c/pierna · de pie, pausa de 2 seg afuera",log:true,tipo:"peso",rest:60};
+    let ai=abs(P2);if(ai>=0){const b=P2.blocks[ai];b.ssc={A:{rounds:3,between:0,rest:60}};
+      const sr=b.ex.findIndex(e=>/silla romana/i.test(e.n));const barco={n:"Barco: pasar piernas sobre el bloque",d:"3 × 20 seg · con un disco",log:true,tipo:"seg",ssg:"A"};
+      if(sr>=0)b.ex[sr]=barco;else b.ex.unshift(barco);
+      const pl=b.ex.find(e=>/^Plancha lateral/.test(e.n));if(pl){pl.d="3 × 30 seg c/lado";pl.tipo="seg";pl.log=true;pl.ssg="A";delete pl.rest;}}
+    P2.desc="hip thrust, peso muerto, femoral";
+    // C · Empuje
+    const C=R.gymC2;f=find(C,"Press de hombro con mancuernas");if(f)f.ex.d="2 × 8-10";
+    ai=abs(C);if(ai>=0){const b=C.blocks[ai];b.t="🎯 Abdomen";delete b.ssc;b.ex=b.ex.filter(e=>!/^Compresión/.test(e.n));b.ex.forEach(e=>delete e.ssg);
+      C.blocks.splice(ai+1,0,{t:"🔁 Abdomen · circuito (3 vueltas · 20 s c/u · 45 s de descanso)",circuit:{rounds:3,work:20,prep:5,rest:45},ex:[
+        {n:"Tuck-up",d:"20 seg",tipo:"marcar"},{n:"Hollow hold",d:"20 seg",tipo:"marcar"},
+        {n:"Barco: pasar piernas sobre el bloque",d:"20 seg · con un disco",tipo:"marcar"},{n:"Barco: abrir y cerrar piernas",d:"20 seg",tipo:"marcar"}]});}
+    if(!C.blocks.some(b=>/^🔥 Final/.test(b.t))){const b=fin(false);
+      b.ex.push({n:"Metcon · AMRAP 6 min",d:"1 × máx · vueltas en 6 min · 12 sentadillas goblet + 20 mountain climbers + 5 burpees",log:true,tipo:"reps",rest:0},{...CARD,d:"10-12 min"});C.blocks.push(b);}
+    // D · Pierna 1 (gymB2)
+    const P1=R.gymB2;f=find(P1,"Extensión de cuádriceps");
+    if(f&&!find(P1,"Abducción de cadera en polea"))f.bl.ex.splice(f.i+1,0,{n:"Abducción de cadera en polea",d:"3 × 12-15 c/pierna · de pie, pausa de 2 seg afuera",log:true,tipo:"peso",rest:60});
+    f=find(P1,"Crunch con disco en el suelo");if(f)f.bl.ex[f.i]={n:"Tuck-up",d:"3 × 10-12",log:true,tipo:"reps",ssg:f.ex.ssg||"A"};
+    data.migGymEq=true;save();}
   // 27 nov: fondos en anillas pasan a skill con niveles (en las rutinas donde estén)
   if(!data.migYogaMix){if(data.routines.yoga)data.routines.yoga.nombre="Yoga · calma y estirar";if(data.routines.yogaAM)data.routines.yogaAM.nombre="Yoga · despertar y energía";data.migYogaMix=true;save();}
   if(!data.migFondosA){const N="Fondos en anillas";Object.values(data.routines).forEach(R=>R.blocks.forEach(bl=>bl.ex.forEach(e=>{if(e.n===N){e.skill=true;e.log=true;delete e.tipo;delete e.d;}})));
