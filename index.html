@@ -312,6 +312,22 @@
   select.full{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;font-family:inherit;background:var(--cream);color:var(--ink);margin-bottom:10px}
   .chart{width:100%;height:auto;display:block;margin-top:6px}
   .mlist{font-size:12.5px;margin-top:8px}
+  .cst-yr{display:flex;justify-content:center;gap:16px;align-items:center;font-weight:700;font-size:14px;margin:0 0 6px}
+  .cst-yr button{border:0;background:none;font-size:18px;color:var(--muted);padding:0 6px}.cst-yr button:disabled{opacity:.25}
+  .cst-sub{font-size:14px;margin:0 0 10px;text-align:center}
+  .cst-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cst-stats div{background:var(--sand);border-radius:12px;padding:8px 4px;text-align:center;font-size:11.5px;color:var(--muted)}
+  .cst-stats b{display:block;font-size:19px;color:var(--ink)}.cst-stats .e b{color:#8e5bbf}.cst-stats .y b{color:#3fb0a8}
+  .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .cm small{display:block;font-size:10.5px;letter-spacing:.8px;color:var(--muted);margin-bottom:4px;font-weight:700}
+  .cdots{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cd{aspect-ratio:1;border-radius:50%;background:#ece3d7;display:block}
+  .cd.x{background:transparent}.cd.f{background:transparent;border:1px solid #ece3d7;box-sizing:border-box}
+  .cd.e{background:#8e5bbf}.cd.y{background:#3fb0a8}.cd.ey{background:linear-gradient(135deg,#8e5bbf 50%,#3fb0a8 50%)}
+  .cd.today{outline:1.5px solid var(--terra);outline-offset:1px}
+  .cleg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:12px}
+  .cleg span{display:inline-flex;align-items:center;gap:5px}.cleg i{width:10px}
+  .ctip{font-size:12.5px;text-align:center;color:var(--muted);margin-top:8px;min-height:18px}
   .pzleft{font-size:12.5px;color:#5b4f66;background:var(--teal-light);border:1px solid #eab0c8;border-radius:9px;padding:6px 9px;margin:8px 0 4px}
   .pzleft b{color:var(--ink)} .pzleft .neg{color:#c0392b}
   .pzrow{border-top:1px solid var(--line);padding:10px 0}
@@ -1434,7 +1450,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 3 dic (3) · gym equilibrado";
+const APP_VERSION="versión 8 dic · constancia";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1449,7 +1465,7 @@ let draft={};
 let activeEx=null;   // ejercicio con el registro de series abierto
 let cur={};          // valores kg/reps en pantalla por ejercicio
 let sessionDate=todayStr();
-let progSub="medidas";
+let progSub="medidas",cstYear=null;
 let fotoPose="frente";
 
 function load(){
@@ -3470,7 +3486,8 @@ function renderMedidas(body){
   html+=`<div class="card"><h3>📐 Cintura</h3><p class="small">El mejor indicador casero de grasa abdominal.</p>${lineChart(cin,"cm","#c1663f")}</div>`;
   html+=`<div class="card"><h3>⚖️ Peso</h3><p class="small">Fluctúa ±1 kg día a día (agua, ciclo). Mira la tendencia, no el número suelto.</p>${lineChart(pes,"kg","#2f7d78")}</div>`;
   if(M.length){html+=`<div class="card"><h3>Registros</h3><div class="mlist">${[...M].reverse().map(m=>`<div><span>${fmtShort(m.date)}</span><span>${m.peso?String(m.peso).replace('.',',')+' kg':'—'} · ${m.cintura?String(m.cintura).replace('.',',')+' cm':'—'}${navyBF(m)!=null?' · '+String(navyBF(m)).replace('.',',')+'%':''}</span><button class="del" data-mdel="${m.id}">Borrar</button></div>`).join("")}</div></div>`;}
-  body.innerHTML=html;
+  html+=constanciaCard();
+  body.innerHTML=html;bindConstancia(body);
   document.getElementById("mSave").onclick=()=>{
     const p=parseFloat((document.getElementById("mPeso").value||"").replace(',','.'));
     const num=id=>{const v=parseFloat((document.getElementById(id).value||"").replace(',','.'));return isNaN(v)?null:v;};
@@ -3480,6 +3497,42 @@ function renderMedidas(body){
     save();toast("Medida guardada 📏");renderProg();
   };
   body.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar este registro?")){data.medidas=data.medidas.filter(m=>m.id!=b.dataset.mdel);save();renderProg();}});
+}
+
+/* Constancia: días de entrenamiento (morado) y yoga (celeste). Junta las sesiones de la app con data.constHist (historial importado). Caminatas no cuentan. */
+function constanciaDias(){
+  const D={};const add=(k,c)=>{const v=D[k]||"";if(!v.includes(c))D[k]=(v+c).split("").sort().join("");};
+  Object.entries(data.constHist||{}).forEach(([k,v])=>String(v).split("").forEach(c=>{if(c==="e"||c==="y")add(k,c);}));
+  data.sessions.forEach(s=>{const t=String(s.tipo||"");if(t==="caminata")return;add(dstr(new Date(s.date)),/^yoga/.test(t)?"y":"e");});
+  return D;
+}
+function constanciaCard(){
+  const D=constanciaDias(),hoy=todayStr(),yNow=+hoy.slice(0,4);
+  const yrs=[...new Set([yNow,...Object.keys(D).map(k=>+k.slice(0,4))])].sort();
+  const Y=cstYear&&yrs.includes(cstYear)?cstYear:yNow,iy=yrs.indexOf(Y);
+  const MU=["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEPT","OCT","NOV","DIC"];
+  let g="";
+  for(let m=0;m<12;m++){const n=new Date(Y,m+1,0).getDate(),off=(new Date(Y,m,1,12).getDay()+6)%7;
+    let dots='<i class="cd x"></i>'.repeat(off);
+    for(let k=1;k<=n;k++){const s=dstr(new Date(Y,m,k,12));let c=D[s]||(s>hoy?"f":"");if(s===hoy)c+=" today";dots+=`<i class="cd ${c}" data-cs="${s}"></i>`;}
+    g+=`<div class="cm"><small>${MU[m]}</small><div class="cdots">${dots}</div></div>`;}
+  const v=Object.entries(D).filter(([k])=>k.startsWith(Y+"-")).map(([,x])=>x);
+  const ent=v.filter(x=>x.includes("e")).length,yog=v.filter(x=>x.includes("y")).length;
+  const fin=Y===yNow?new Date(hoy+"T12:00:00"):new Date(Y,11,31,12),wk=Math.max(1,(fin-new Date(Y,0,1,12))/864e5/7);
+  return `<div class="card"><h3>🗓️ Tu constancia</h3>
+    <div class="cst-yr"><button data-cy="${yrs[iy-1]||""}" ${iy>0?"":"disabled"}>‹</button><span>${Y}</span><button data-cy="${yrs[iy+1]||""}" ${iy<yrs.length-1?"":"disabled"}>›</button></div>
+    <div class="cst-sub"><b>${ent} días de entrenamiento</b> ${Y===yNow?"este año":"en "+Y} · unos <b>${(ent/wk).toFixed(1).replace(".",",")} por semana</b></div>
+    <div class="cst-stats"><div class="e"><b>${ent}</b>entrenamiento</div><div class="y"><b>${yog}</b>yoga</div><div><b>${v.length}</b>en movimiento</div></div>
+    <div class="cgrid" id="cGrid">${g}</div>
+    <div class="cleg"><span><i class="cd e"></i>entrenamiento</span><span><i class="cd y"></i>yoga</span><span><i class="cd ey"></i>los dos</span></div>
+    <div class="ctip" id="cTip">Toca un día para ver qué hiciste</div></div>`;
+}
+function bindConstancia(body){
+  body.querySelectorAll("[data-cy]").forEach(b=>b.onclick=()=>{if(b.dataset.cy){cstYear=+b.dataset.cy;renderProg();}});
+  const g=document.getElementById("cGrid");if(!g)return;const D=constanciaDias();
+  const ML=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  g.onclick=e=>{const s=e.target.dataset&&e.target.dataset.cs;if(!s)return;const p=s.split("-");
+    document.getElementById("cTip").textContent=`${+p[2]} de ${ML[+p[1]-1]}: ${({e:"entrenamiento",y:"yoga",ey:"entrenamiento y yoga"})[D[s]]||"sin registro"}`;};
 }
 
 /* Fotos en IndexedDB (se quedan solo en este teléfono) */
@@ -3570,6 +3623,9 @@ function restoreBackup(file){
   if(!file)return;
   const r=new FileReader();
   r.onload=()=>{let d;try{d=JSON.parse(r.result);}catch(e){toast("⚠️ Ese archivo no es un respaldo válido");return;}
+    if(d&&d.constanciaHist&&!Array.isArray(d.sessions)){data.constHist=data.constHist||{};let n=0;
+      Object.entries(d.constanciaHist).forEach(([k,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(k))return;const a=String(data.constHist[k]||""),u=[...new Set((a+v).split("").filter(c=>c==="e"||c==="y"))].sort().join("");if(u!==a){data.constHist[k]=u;n++;}});
+      save();toast(`🗓️ Historial importado: ${n} días`);progSub="medidas";goTab("prog");return;}
     if(!d||!Array.isArray(d.sessions)){toast("⚠️ Ese archivo no es un respaldo de esta app");return;}
     // Combinar (recomendado): suma sesiones, medidas, Fitia, ciclo y niveles sin tocar tus rutinas ni lo que registraste después
     if(!d.routines||confirm(`Respaldo con ${d.sessions.length} sesiones y ${(d.medidas||[]).length} medidas.\n\nAceptar = COMBINAR con lo que tienes ahora (recomendado: no borra nada).\nCancelar = ver la opción de reemplazar todo.`)){
@@ -3587,6 +3643,7 @@ function mergeBackup(d){
   data.skillLv=data.skillLv||{};Object.entries(d.skillLv||{}).forEach(([k,v])=>{if(data.skillLv[k]==null)data.skillLv[k]=v;});
   data.libEdits=data.libEdits||{};Object.entries(d.libEdits||{}).forEach(([k,v])=>{if(!(k in data.libEdits))data.libEdits[k]=v;});
   ["escModo","yogaModo","yogaDur","yogaMood"].forEach(k=>{if(d[k]&&!data[k])data[k]=d[k];});
+  if(d.constHist){data.constHist=data.constHist||{};Object.entries(d.constHist).forEach(([k,v])=>{if(!data.constHist[k])data.constHist[k]=v;});}
   return n;
 }
 function exportProgress(){
