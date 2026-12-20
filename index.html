@@ -527,7 +527,7 @@ function CAL2(tipo){
 }
 const MUNECAS={n:"Calentamiento de muñecas",d:"1 min",log:true,tipo:"min"};
 const DEFAULT_ROUTINES = {
-  gymA2:{nombre:"Gym A · Tirón",corto:"Gym A · Tirón",emoji:"🧗",lugar:"gym",desc:"dominadas, remo, jalón, bíceps",blocks:[
+  gymA2:{nombre:"Gym C · Tirón",corto:"Gym C · Tirón",emoji:"🧗",lugar:"gym",desc:"dominadas, remo, jalón, bíceps",blocks:[
     CAL2("sup"),
     {t:"⭐ Básicos",ex:[
       {n:"Dominadas",skill:true,log:true,emom:{per:2,min:8},tag:"prioridad"},
@@ -557,7 +557,7 @@ const DEFAULT_ROUTINES = {
       {n:"Plancha lateral",d:"3 × 30 seg c/lado",log:true,tipo:"seg",ssg:"A"},
     ]},
   ]},
-  gymC2:{nombre:"Gym C · Empuje",corto:"Gym C · Empuje",emoji:"💪",lugar:"gym",desc:"handstand, flexiones, fondos, hombro",blocks:[
+  gymC2:{nombre:"Gym A · Empuje",corto:"Gym A · Empuje",emoji:"💪",lugar:"gym",desc:"handstand, flexiones, fondos, hombro",blocks:[
     CAL2("sup"),
     {t:"⭐ Skill",ex:[
       MUNECAS,
@@ -798,7 +798,7 @@ const DEFAULT_ROUTINES = {
 };
 let GYM_ORDER=["gymA2","gymB2","gymC2","gymD2"];   // bloque 2; las rutinas nuevas que cree se agregan al final
 const OLD_PLAN=["gymA","gymB","casa1"];   // plan v10 (piernas): quedan guardadas para mirarlas o reabrir sesiones
-const THEME={gymA2:"th-a",gymB2:"th-b",gymC2:"th-c",gymD2:"th-am",casa4:"th-casa",gymA:"th-a",gymB:"th-b",gymC:"th-c",casa:"th-casa",casa1:"th-casa",casa2:"th-casa",casa3:"th-casa",casaMini:"th-casa",yoga:"th-yoga",yogaAM:"th-yoga",escalada:"th-esc",escaladaR:"th-esc"};
+const THEME={gymA2:"th-c",gymB2:"th-b",gymC2:"th-a",gymD2:"th-am",casa4:"th-casa",gymA:"th-a",gymB:"th-b",gymC:"th-c",casa:"th-casa",casa1:"th-casa",casa2:"th-casa",casa3:"th-casa",casaMini:"th-casa",yoga:"th-yoga",yogaAM:"th-yoga",escalada:"th-esc",escaladaR:"th-esc"};
 const FOCUS={gymA:"Cuádriceps + abdomen · dominadas",gymB:"Glúteos y femorales · fondos"};
 const MUSC={
   gymA2:["🧗 Dorsales · bíceps · espalda media","🔥 Abdomen"],
@@ -1450,7 +1450,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 20 dic · arreglos";
+const APP_VERSION="versión 20 dic (2) · Empuje = A";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1648,6 +1648,12 @@ function checkRoutinesUpdate(){
     if(f&&!find(P1,"Abducción de cadera en polea"))f.bl.ex.splice(f.i+1,0,{n:"Abducción de cadera en polea",d:"3 × 12-15 c/pierna · de pie, pausa de 2 seg afuera",log:true,tipo:"peso",rest:60});
     f=find(P1,"Crunch con disco en el suelo");if(f)f.bl.ex[f.i]={n:"Tuck-up",d:"3 × 10-12",log:true,tipo:"reps",ssg:f.ex.ssg||"A"};
     data.migGymEq=true;save();}
+  // 20 dic: Empuje pasa a ser el día A y Tirón el C (mismos ejercicios). Orden: A Empuje → B Pierna 2 → C Tirón → D Pierna 1
+  if(!data.migSwapAC&&data.routines.gymA2&&data.routines.gymC2){
+    data.routines.gymC2.nombre=data.routines.gymC2.corto="Gym A · Empuje";
+    data.routines.gymA2.nombre=data.routines.gymA2.corto="Gym C · Tirón";
+    data.gymOrder=["gymC2","gymD2","gymA2","gymB2"];refreshTabs();
+    data.migSwapAC=true;save();}
   // 27 nov: fondos en anillas pasan a skill con niveles (en las rutinas donde estén)
   if(!data.migYogaMix){if(data.routines.yoga)data.routines.yoga.nombre="Yoga · calma y estirar";if(data.routines.yogaAM)data.routines.yogaAM.nombre="Yoga · despertar y energía";data.migYogaMix=true;save();}
   if(!data.migFondosA){const N="Fondos en anillas";Object.values(data.routines).forEach(R=>R.blocks.forEach(bl=>bl.ex.forEach(e=>{if(e.n===N){e.skill=true;e.log=true;delete e.tipo;delete e.d;}})));
@@ -1721,8 +1727,8 @@ function nextGym(){
   const all=sorted(),g=all.filter(s=>GYM_ORDER.includes(s.tipo));if(!g.length)return GYM_ORDER[0];
   const last=g[g.length-1];let nx=GYM_ORDER[(GYM_ORDER.indexOf(last.tipo)+1)%GYM_ORDER.length];
   if(data.rotReset&&dstr(new Date(last.date))<data.rotReset)return GYM_ORDER[0];   // el orden nuevo parte en el Gym A
-  // la escalada reemplaza el Tirón (Gym A): si escalaste después del último gym, sigue la rutina siguiente
-  if(nx===GYM_ORDER[0]&&all.some(s=>ESC.includes(s.tipo)&&new Date(s.date)>new Date(last.date)))nx=GYM_ORDER[1]||nx;
+  // la escalada reemplaza el Tirón: si escalaste después del último gym y tocaba Tirón, sigue la rutina siguiente
+  if(nx==="gymA2"&&all.some(s=>ESC.includes(s.tipo)&&new Date(s.date)>new Date(last.date)))nx=GYM_ORDER[(GYM_ORDER.indexOf("gymA2")+1)%GYM_ORDER.length];
   return nx;}
 // Búsqueda en Google Videos: funciona en cualquier navegador (el link de búsqueda de YouTube se abría vacío en el teléfono)
 function videoLink(q){return "https://www.google.com/search?tbm=vid&q="+encodeURIComponent(q);}
@@ -3754,7 +3760,25 @@ function openInfo(n){const e=LIB[n],ex=ROUTINE_TABS.includes(currentTab)?exByNam
   // Desbloquea el audio con el primer toque en cualquier parte de la app
   document.addEventListener("touchend",ensureAudio,{once:true});document.addEventListener("click",ensureAudio,{once:true});
   function tone(freq,dur,delay,vol){try{ensureAudio();vol=vol||0.8;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
-    o.frequency.value=freq;const t=actx.currentTime+(delay||0);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.start(t);o.stop(t+dur);}catch(e){}}
+    o.frequency.value=freq;const t=actx.currentTime+(delay||0);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.start(t);o.stop(t+dur);return o;}catch(e){return null;}}
+  // Los pitidos se agendan por adelantado en el reloj de audio: así suenan a tiempo aunque el teléfono frene el cronómetro
+  // (pantalla bloqueada, Spotify, otra app). Si se adelanta (⏭) o se pausa, se cancelan.
+  let sched=[],planEnd=null;
+  function cancelSched(){sched.forEach(o=>{try{o.stop();}catch(e){}});sched=[];planEnd=null;}
+  function planSounds(){
+    cancelSched();
+    if(!running||mode!=="cd"||!actx)return;
+    if(actx.state!=="running"){try{actx.resume().then(()=>{if(running&&planEnd==null)planSounds();});}catch(e){}return;}
+    const r=cdRemain/1000;if(r<=0)return;
+    const add=o=>{if(o)sched.push(o);};
+    [3,2,1].forEach(k=>{if(r>k+0.05)add(tone(660,0.12,r-k,0.6));});
+    if(phase==="prep"){add(tone(880,0.15,r));add(tone(1320,0.3,r+0.17));}
+    else for(let i=0;i<3;i++)add(tone(i<2?988:660,0.28,r+i*0.32));
+    planEnd=actx.currentTime+r;
+  }
+  // ¿El sonido de fin de esta fase ya sonó (o va a sonar ahora) por lo agendado?
+  function plannedDone(){return planEnd!=null&&actx&&actx.currentTime>=planEnd-0.15;}
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running&&mode==="cd"){ensureAudio();cdRemain=cdEnd-Date.now();planSounds();}});
   // Sonidos: tic (3-2-1), inicio (dos tonos que suben), fin (tres tonos largos)
   function sndTick(){tone(660,0.12,0,0.6);}
   function sndStart(){tone(880,0.15,0);tone(1320,0.3,0.17);if(navigator.vibrate)navigator.vibrate(150);}
@@ -3777,13 +3801,17 @@ function openInfo(n){const e=LIB[n],ex=ROUTINE_TABS.includes(currentTab)?exByNam
     if(mode==="sw"){swElapsed=Date.now()-swStart;draw();return;}
     cdRemain=cdEnd-Date.now();
     const sec=Math.ceil(cdRemain/1000);
-    if(sec!==lastSec&&sec>0&&sec<=3){sndTick();}
+    if(planEnd==null&&sec!==lastSec&&sec>0&&sec<=3&&(lastSec==null||lastSec-sec===1)){sndTick();}   // sin agenda: pitido solo si va a tiempo
     lastSec=sec;
     if(cdRemain>0){draw();return;}
+    const yaSono=plannedDone();if(!yaSono)cancelSched();
     if(phase==="prep"){                      // termina la preparación: parte el ejercicio
-      phase="work";sndStart();cdRemain=cdSet;cdEnd=Date.now()+cdSet;lastSec=null;draw();return;
+      if(yaSono){if(navigator.vibrate)navigator.vibrate(150);}else sndStart();
+      phase="work";cdRemain=cdSet;cdEnd=Date.now()+cdSet;lastSec=null;planSounds();draw();return;
     }
-    cdRemain=0;stop();draw();sndEnd();
+    planEnd=null;sched=[];   // ya sonó: no cancelar el final en curso
+    cdRemain=0;stop();draw();
+    if(yaSono){if(navigator.vibrate)navigator.vibrate([250,100,250,100,400]);}else sndEnd();
     const isRest=label.startsWith("Descanso")||label.startsWith("Cambio"), cb=onDone; onDone=null;
     toast(isRest?"⏰ ¡A la siguiente serie!":"✅ "+label+": ¡terminado!");
     autoClose=false;
@@ -3798,8 +3826,9 @@ function openInfo(n){const e=LIB[n],ex=ROUTINE_TABS.includes(currentTab)?exByNam
     if(mode==="sw"){swStart=Date.now()-swElapsed;}
     else{if(cdRemain<=0){cdRemain=cdSet;phase="work";}cdEnd=Date.now()+cdRemain;lastSec=null;}
     iv=setInterval(tick,100);
+    planSounds();
   }
-  function stop(){running=false;startBtn.textContent="Iniciar";if(iv){clearInterval(iv);iv=null;}keepAwake(false);}
+  function stop(){running=false;startBtn.textContent="Iniciar";if(iv){clearInterval(iv);iv=null;}cancelSched();keepAwake(false);}
   function reset(){stop();phase="work";if(mode==="sw"){swElapsed=0;}else{cdRemain=cdSet;}draw();}
 
   const sheet=document.getElementById("timerSheet"),nextEl=document.getElementById("tmNext");
@@ -3822,7 +3851,7 @@ function openInfo(n){const e=LIB[n],ex=ROUTINE_TABS.includes(currentTab)?exByNam
     get state(){return {running,phase,label,mode};}};
   startBtn.onclick=()=>{running?stop():start();};
   resetBtn.onclick=reset;
-  document.getElementById("tmSkip").onclick=()=>{if(running&&mode==="cd"){cdEnd=Date.now();}};
+  document.getElementById("tmSkip").onclick=()=>{if(running&&mode==="cd"){cancelSched();cdEnd=Date.now();}};
 
   document.querySelectorAll("#timerSheet [data-tm]").forEach(b=>{
     b.onclick=()=>{stop();mode=b.dataset.tm;phase="work";
