@@ -1450,7 +1450,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 8 dic · constancia";
+const APP_VERSION="versión 20 dic · arreglos";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1826,10 +1826,12 @@ function hoyLine(ex){
   let tail="";
   if(L){tail+=` · la última vez ${esc(lastTxt(L))}`;
     const t=target(effD(ex)),rr=nums(L.reps);
-    if(!ex.emom&&t&&L.kg&&rr.length>=t.sets&&rr.slice(0,t.sets).every(x=>x>=t.top))tail+=" · ⬆️ sube";
+    const llego=!ex.emom&&t&&L.kg&&rr.length>=t.sets&&rr.slice(0,t.sets).every(x=>x>=t.top);
     const F=feelsOf(ex.n);
-    if(F[0]==="🥵"||F[0]==="🩹")tail+=` · ${F[0]} la última vez: mantén`;
-    else if(F[0]==="😌"&&F[1]==="😌")tail+=" · 😌😌 fácil dos veces: sube";}
+    // Una sola indicación: si la última vez fue dura (😤 🥵 🩹) → mantén; si no, sube cuando llegaste a las reps o fue fácil 2 veces
+    if(F[0]==="😤"||F[0]==="🥵"||F[0]==="🩹")tail+=` · ${F[0]} la última vez: ⏸️ mantén`;
+    else if(llego)tail+=" · ⬆️ sube";
+    else if(F[0]==="😌"&&F[1]==="😌")tail+=" · 😌😌 fácil dos veces: ⬆️ sube";}
   return `<div class="up hoy">🎯 Hoy: ${esc(h)}${tail}</div>`;
 }
 function feelsOf(n){const out=[];const ss=sorted();for(let i=ss.length-1;i>=0&&out.length<2;i--){const l=(ss[i].logs||[]).find(x=>x.n===n);if(l)out.push(l.mol!=null?"🩹":(l.feel||""));}return out;}
@@ -1856,7 +1858,7 @@ function renderRoutine(){
   saveBtn.className="save";
 
   let html=editMode?`<div class="introbar"><div class="intro">Edita bloques, ejercicios y su orden</div><button class="editbtn on" id="editToggle">✓ Listo</button></div>`
-    :`${cicloTop(true)}${selHtml()}${editingId!=null?`<div class="tip">✏️ <b>Sesión reabierta.</b> Sigue registrando; al guardar se actualiza la misma sesión y se conserva tu hora de inicio.</div>`:''}`;
+    :`${cicloTop(true)}${selHtml()}${editingId!=null?`<div class="tip">✏️ <b>Sesión reabierta.</b> Sigue registrando; al guardar se actualiza la misma sesión. Si cambias el 📅 día, se guarda con la fecha nueva.</div>`:''}${sessionDate!==todayStr()&&Object.values(draft).some(v=>v.done||(v.sets&&v.sets.length))?`<div class="tip">📅 Esta sesión quedará con fecha <b>${fmtShort(sessionDate)}</b>. <button class="edlink" id="useToday">Cambiar a hoy</button></div>`:''}`;
   html+=`<div class="rhead ${THEME[currentTab]||'th-am'}"><div class="rt">${r.emoji} ${esc(r.nombre)}</div>
     ${(MUSC[currentTab]||[]).length?`<div class="rm">${MUSC[currentTab].map(esc).join("<br>")}</div>`:''}</div>`;
   if(!editMode&&CASA_ORDER.includes(currentTab)) html+=`<div class="ptip">💡 Skills primero, con el abdomen solo activado. El abdomen fuerte va al final. Los ejercicios "c/pierna" o "c/lado" se cronometran de a un lado.</div>`;
@@ -2234,7 +2236,8 @@ function bindRoutine(){
     if(!editMode&&data.drafts){delete data.drafts[currentTab];save();}
     editMode=!editMode;exEd=null;draft={};cur={};activeEx=null;edOpen={};addOpen=null;render();window.scrollTo(0,0);};
   const sd=document.getElementById("sessDate");
-  if(sd)sd.onchange=()=>{sessionDate=sd.value||todayStr();};
+  if(sd)sd.onchange=()=>{sessionDate=sd.value||todayStr();save();render();};
+  const ut=document.getElementById("useToday");if(ut)ut.onclick=()=>{sessionDate=todayStr();save();render();toast("📅 Fecha: hoy");};
   main.querySelectorAll("[data-info]").forEach(el=>{el.onclick=()=>openInfo(el.dataset.info);});
   main.querySelectorAll(".ccard[data-go]").forEach(el=>{el.onclick=()=>goTab(el.dataset.go);});
   main.querySelectorAll("[data-esc]").forEach(el=>{el.onclick=()=>{if(el.dataset.esc===currentTab)return;const st=data.curStart;goTab(el.dataset.esc);
@@ -2402,6 +2405,7 @@ saveBtn.onclick=()=>{
   let sess=editingId!=null?data.sessions.find(x=>x.id===editingId):null;
   if(sess){   // sesión reabierta: se actualiza la misma (conserva la hora de inicio)
     sess.logs=logs;sess.count=done.length;sess.done=doneNames;
+    if(dstr(new Date(sess.date))!==(sessionDate||todayStr()))sess.date=iso;   // respeta la fecha cambiada al reabrir
     if(sess.start&&dstr(new Date(sess.date))===todayStr())sess.end=Date.now();
   }else{
     sess={id:Date.now(),date:iso,tipo:currentTab,count:done.length,logs,done:doneNames};
