@@ -435,6 +435,32 @@
   .daterow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--ink);box-shadow:var(--shadow)}
   .daterow input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;font-family:inherit;background:var(--cream);color:var(--ink)}
   .daterow input:focus{outline:none;border-color:var(--terra);background:#fff}
+  /* Piel */
+  .plseg button{font-size:11.5px;line-height:1.25;padding:7px 2px}
+  ol.plsteps{margin:4px 0 0;padding-left:22px}
+  ol.plsteps li{padding:7px 0;border-top:1px solid #f1e9de;font-size:14px}
+  ol.plsteps li:first-child{border-top:none}
+  .plalt{font-size:11.5px;color:#7a5a8f;margin-top:2px}
+  .plpill{display:inline-block;background:#FBEAF0;color:#72243E;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:12px}
+  .plweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .plweek button{border-radius:10px;padding:6px 2px;font-size:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .plweek button b{display:block;font-size:16px}.plweek button.sel{outline:2px solid #ED93B1}
+  .plbig{font-size:46px;font-weight:800;color:#72243E;line-height:1.1;margin:6px 0}
+  .plprod{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #f1e9de}
+  .plprod:first-of-type{border-top:none}.plprod>div{flex:1}.plprod b{font-size:13.5px}
+  .plsw{flex:none;border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);min-width:84px;cursor:pointer}
+  .plsw.on{background:#e6f3ea;border-color:#9fcfab;color:#2f6b3f}
+  .pling{border-top:1px solid #f1e9de;padding:10px 0}.pling:first-of-type{border-top:none}
+  .pling summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}.pling summary::-webkit-details-marker{display:none}
+  .plwhy{font-size:12.5px;color:#72243E;font-weight:600;margin-top:2px}
+  .plrow{font-size:12.5px;margin:4px 0}.plrow i{font-style:normal;color:var(--muted)}
+  .pltag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:4px}
+  .pltag.have{background:#e6f3ea;color:#2f6b3f}.pltag.buy{background:#fdeedd;color:#8a4b12}
+  .plbuy{border-left:4px solid #e0a24f;padding-left:10px;margin:10px 0}
+  .plq{margin:12px 0}.plq p{margin:0 0 6px;font-weight:600;font-size:14px}
+  .plopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;margin:5px 0;font-size:13.5px;cursor:pointer}
+  .plopt.on{border-color:#ED93B1;background:#FBEAF0}
+  .plres{background:#FBEAF0;border-color:#ED93B1}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1456,7 +1482,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 20 dic (3) · yoga nuevo";
+const APP_VERSION="versión 20 dic (4) · piel";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -1765,6 +1791,7 @@ function render(){
   if(currentTab==="clase")return renderClase();
   if(currentTab==="esc")return renderEsc();
   if(currentTab==="yogaC")return renderYoga();
+  if(currentTab==="piel")return renderPiel();
   renderRoutine();
 }
 
@@ -2638,7 +2665,7 @@ function goTab(t){
   // El día elegido en Entrenamiento se mantiene al abrir una sesión
   if(!["entreno","gym",...CARD_TABS,...ROUTINE_TABS].includes(t))sessionDate=todayStr();
   addBlockOpen=false;addKind=null;
-  exEd=null;yogaOff=0;yogaReg=null;histEd=null;
+  exEd=null;yogaOff=0;yogaReg=null;histEd=null;pielDia=null;pielRetest=false;pielAns={};
   // Vuelve a abrir la sesión en curso de esa rutina, con sus series, fecha y hora de inicio
   const d=ROUTINE_TABS.includes(t)&&data.drafts&&data.drafts[t];
   if(d){draft=JSON.parse(JSON.stringify(d.draft));sessionDate=d.date||todayStr();editingId=d.editingId??null;activeEx=d.activeEx||null;
@@ -2721,6 +2748,7 @@ function fitiaChart(weeks){
 
 /* ---------- ÍCONOS DEL MENÚ (Tabler Icons, licencia MIT) ---------- */
 const ICO={"map":"<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\"/><path d=\"M9 4v13\"/><path d=\"M15 7v13\"/>","barbell":"<path d=\"M2 12h1\"/><path d=\"M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2\"/><path d=\"M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\"/><path d=\"M9 12h6\"/><path d=\"M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\"/><path d=\"M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2\"/><path d=\"M22 12h-1\"/>","books":"<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\"/><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\"/><path d=\"M5 8h4\"/><path d=\"M9 16h4\"/><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\"/><path d=\"M14 9l4 -1\"/><path d=\"M16 16l3.923 -.98\"/>","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\"/><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\"/><path d=\"M9.7 17l4.6 0\"/>","chart-line":"<path d=\"M4 19l16 0\"/><path d=\"M4 15l4 -6l4 2l4 -5l4 4\"/>","hand-stop":"<path d=\"M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5\"/><path d=\"M14 5.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\"/>","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612z\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","salad":"<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1z\"/><path d=\"M18.5 11c.351 -1.017 .426 -2.236 .5 -3.714v-1.286h-2.256c-2.83 0 -4.616 .804 -5.64 2.076\"/><path d=\"M5.255 11.008a12.204 12.204 0 0 1 -.255 -2.008v-1h1.755c.98 0 1.801 .124 2.479 .35\"/><path d=\"M8 8l1 -4l4 2.5\"/><path d=\"M13 11v-.5a2.5 2.5 0 1 0 -5 0v.5\"/>","stretching":"<path d=\"M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M5 20l5 -.5l1 -2\"/><path d=\"M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2\"/>","swimming":"<path d=\"M16 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M6 11l4 -2l3.5 3l-1.5 2\"/><path d=\"M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25\"/>","trekking":"<path d=\"M12 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M7 21l2 -4\"/><path d=\"M13 21v-4l-3 -3l1 -6l3 4l3 2\"/><path d=\"M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2\"/><path d=\"M17 12v9\"/><path d=\"M16 20h2\"/>","yoga":"<path d=\"M12 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 20h4l1.5 -3\"/><path d=\"M17 20l-1 -5h-5l1 -7\"/><path d=\"M4 10l4 -1l4 -1l4 1.5l4 1.5\"/>"};
+ICO.droplet="<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z\"/>";
 function ico(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]||""}</svg>`;}
 function mrow(go,icon,cls,title,sub,id){
   return `<div class="mrow" ${go?`data-go="${go}"`:''} ${id?`id="${id}"`:''}><div class="mic ${cls}">${ico(icon)}</div>
@@ -2788,6 +2816,139 @@ function kcalSheet(sess){
   openSheet("infoSheet");
 }
 
+/* ---------- PIEL: rutina según los productos que tengo, yoga facial, ingredientes y test ---------- */
+let pielSub="rutina",pielDia=null,pielRetest=false,pielAns={};
+// id: [nombre, categoría, cuándo usarlo, lo tengo por defecto]
+const PIEL_P={
+ ezLimp:["Limpiador Ezra","Limpiar","Tu limpiador de todos los días, mañana y noche. Suave.",1],
+ anFoam:["Espuma Anua BHA","Limpiar","Solo 2 noches por semana (limpieza profunda de poros). No a diario.",1],
+ anOil:["Aceite desmaquillante Anua","Desmaquillar","Noches en que usaste bloqueador. Va ANTES de la espuma.",1],
+ ezTon:["Tónico Ezra","Tónico","Opcional. Humedece la cara para que el sérum entre mejor.",1],
+ ezSer:["Sérum Ezra","Sérum","De MAÑANA: su niacinamida ayuda con brillo y manchas bajo el bloqueador.",1],
+ anSer:["Sérum Anua (líquido)","Sérum","De NOCHE: hidratación profunda. Si solo tienes uno de los dos sérums, úsalo mañana y noche.",1],
+ vitC:["Sérum vitamina C","Sérum","De mañana, antes del sérum de siempre. (Para comprar)",0],
+ ret:["Retinoide","Tratamiento","Noches 💧, nunca la misma noche que la espuma BHA. (Para comprar)",0],
+ mask:["Mascarillas de tela","Mascarilla","1 vez por semana, el sábado 🌿: después de limpiar, 15–20 min, palmea el resto y sella con crema. Las que dicen perfume: pruébalas antes en un pedacito de la mandíbula.",1],
+ ezOjos:["Contorno de ojos Ezra","Ojos","Mañana y noche, con toquecitos.",1],
+ ezCrem:["Crema Ezra","Crema","De MAÑANA: es liviana y queda bien bajo el bloqueador.",1],
+ anCrem:["Crema Anua","Crema","De NOCHE: es más rica. Si solo tienes una crema, úsala mañana y noche.",1],
+ jojoba:["Aceite de jojoba","Aceite","Yoga facial (2–3 gotas). Si se acaba el desmaquillante Anua, también sirve para desmaquillar.",1],
+ bloq:["Bloqueador con color (Simonds / Eucerin)","Bloqueador","Todas las mañanas, el último paso.",1],
+ stick:["Stick Natura FPS 50","Bloqueador","Para reaplicar afuera cada 2–3 h.",1]};
+function pielD(){if(!data.piel)data.piel={have:{}};if(!data.piel.have)data.piel.have={};return data.piel;}
+function pH(k){const h=pielD().have;return k in h?!!h[k]:!!PIEL_P[k][3];}
+const pFirst=(...ks)=>ks.find(pH),pNm=k=>PIEL_P[k][0];
+const PIEL_BASE={0:"yoga",1:"hidra",2:"bha",3:"yoga",4:"hidra",5:"bha",6:"libre"};
+const PIEL_NOM={bha:["🫧","Limpieza profunda"],ret:["🔁","Retinoide"],yoga:["🧘","Yoga facial"],hidra:["💧","Hidratación"],libre:["🌿","Simple"]};
+function pielNoche(d){let t=PIEL_BASE[d];if(t==="bha"&&!pH("anFoam"))t="hidra";if(t==="hidra"&&pH("ret"))t="ret";if(t==="yoga"&&!pH("jojoba"))t="hidra";return t;}
+function pielNocheTxt(d){const t=pielNoche(d);return PIEL_NOM[t][0]+" "+PIEL_NOM[t][1]+(t==="libre"&&pH("mask")?" + mascarilla":"");}
+const pS=(n,p,alt)=>({n,p,alt});
+function pielAM(){const s=[];
+ s.push(pS(pH("ezLimp")?pNm("ezLimp"):"Solo agua tibia","o solo agua si amaneces seca"));
+ if(pH("ezTon"))s.push(pS(pNm("ezTon"),"2 disparos"));
+ if(pH("vitC"))s.push(pS(pNm("vitC"),"3–4 gotas"));
+ const ser=pFirst("ezSer","anSer");if(ser)s.push(pS(pNm(ser),"sobre la cara húmeda",ser==="ezSer"&&pH("anSer")?"↔ El Anua queda para la noche":ser==="anSer"?"↔ Usas el Anua porque no tienes el Ezra":""));
+ if(pH("ezOjos"))s.push(pS(pNm("ezOjos"),"toquecitos con el anular"));
+ const cr=pFirst("ezCrem","anCrem");if(cr)s.push(pS(pNm(cr),"sella el sérum: no te la saltes",cr==="anCrem"?"↔ Usas la Anua porque no tienes la Ezra":pH("anCrem")?"↔ La Anua queda para la noche":""));
+ s.push(pS(pH("bloq")?pNm("bloq"):pH("stick")?pNm("stick"):"⚠️ Bloqueador (¡te falta!)","2 dedos de largo para cara y cuello"));
+ if(pH("stick"))s.push(pS("Stick Natura en la mochila","reaplica cada 2–3 h si estás afuera"));
+ return s;}
+function pielPM(t){const s=[];
+ if(pH("anOil"))s.push(pS(pNm("anOil"),"solo si usaste bloqueador · en seco, masajea y enjuaga"));
+ else if(pH("jojoba"))s.push(pS("Jojoba para desmaquillar","solo si usaste bloqueador · masajea y retira con toalla tibia","↔ Reemplaza al desmaquillante Anua"));
+ if(t==="bha")s.push(pS(pNm("anFoam"),"limpia los poros","↔ Hoy NO uses también el limpiador Ezra"));
+ else s.push(pS(pH("ezLimp")?pNm("ezLimp"):pH("anFoam")?pNm("anFoam"):"Agua tibia",pH("ezLimp")?"2 disparos, 20 segundos":"",!pH("ezLimp")&&pH("anFoam")?"↔ Sin limpiador Ezra: usa la espuma Anua, pero dale tiempo a tu piel":""));
+ if(t==="libre"&&pH("mask")){s.push(pS("Mascarilla de tela","15–20 min · después palmea lo que sobre"));}
+ else{if(pH("ezTon"))s.push(pS(pNm("ezTon"),""));
+  const ser=pFirst("anSer","ezSer");if(ser)s.push(pS(pNm(ser),t==="bha"?"hoy es clave: calma después del BHA":"con la cara húmeda",ser==="ezSer"?"↔ Usas el Ezra porque no tienes el Anua":""));}
+ if(t==="ret")s.push(pS(pNm("ret"),"una arveja para toda la cara · evita ojos y comisuras","↔ Empieza 1 de las 2 noches 💧, después las 2"));
+ if(pH("ezOjos"))s.push(pS(pNm("ezOjos"),""));
+ if(t==="yoga")s.push(pS("🧘 Yoga facial · 5 min","2–3 gotas de jojoba → pestaña Yoga facial"));
+ const cr=pFirst("anCrem","ezCrem");if(cr)s.push(pS(pNm(cr),"capa generosa, sella todo",cr==="ezCrem"&&!pH("anCrem")?"↔ Usas la Ezra porque no tienes la Anua":""));
+ return s;}
+function pielList(a){return `<ol class="plsteps">${a.map(x=>`<li><b>${x.n}</b>${x.p?`<div class="small">${x.p}</div>`:""}${x.alt?`<div class="plalt">${x.alt}</div>`:""}</li>`).join("")}</ol>`;}
+function pielRutina(){const hoyD=new Date().getDay(),dia=pielDia??hoyD,t=pielNoche(dia),L=["D","L","M","M","J","V","S"];
+ return `<div class="card"><h3>☀️ Mañana <span class="small">· ~3 min</span></h3>${pielList(pielAM())}</div>
+ <div class="card"><h3>🌙 Noche ${dia===hoyD?"de hoy":"del "+DIAS_L[dia]} · <span class="plpill">${pielNocheTxt(dia)}</span></h3>
+ <div class="plweek">${[1,2,3,4,5,6,0].map(i=>`<button class="${i===dia?"sel":""}" data-pdia="${i}">${L[i]}<b>${PIEL_NOM[pielNoche(i)][0]}</b></button>`).join("")}</div>
+ <p class="small" style="margin:6px 0 2px">Toca un día para ver su noche.</p>${pielList(pielPM(t))}</div>
+ <p class="small" style="text-align:center">🧴 La rutina se arma con lo que marcaste en <b>Productos</b>. Si se acaba algo, márcalo ahí y se ajusta sola.</p>`;}
+const PIEL_YF=[["Calentar","3 gotas de jojoba entre las manos, presiona suave toda la cara y respira.",20],
+["Drenar cuello","Desliza los dedos desde detrás de las orejas hacia la clavícula. Lento, sin apretar.",30],
+["Soltar mandíbula","Círculos con los nudillos sobre el músculo de la mandíbula (donde aprietas al morder).",30],
+["Contorno de mandíbula","Nudillos desde el mentón hasta la oreja, por el borde del hueso.",30],
+["Levantar mejillas","Índice y medio desde el costado de la nariz hacia la sien, subiendo.",40],
+["Ojos","Toquecitos con el anular bajo el ojo, de adentro hacia afuera. Sin estirar la piel.",25],
+["Alisar entrecejo","Dedos desde el centro hacia afuera, sobre las cejas. Relaja: no frunzas.",30],
+["Frente","Palmas alternadas desde las cejas hacia el pelo, como peinando la frente.",35],
+["Cuello y papada","Lengua pegada al paladar, mira suave hacia el techo y sostén. 3 veces.",30],
+["Cerrar","Palmas tibias sobre los ojos. Respira profundo.",20]];
+function pielYogaRun(i){if(!window.TIMER)return;const Y=PIEL_YF;if(i>=Y.length){toast("🌸 ¡Listo! Ahora la crema");return;}
+ const x=Y[i],nx=Y[i+1];
+ TIMER.countdown(x[2]*1000,`Yoga facial ${i+1}/${Y.length} · ${x[0]}`,()=>pielYogaRun(i+1),{next:x[1]+(nx?` · Sigue: ${nx[0]}`:" · Último paso"),noPrep:i>0});}
+function pielYoga(){const tot=PIEL_YF.reduce((a,x)=>a+x[2],0);
+ return `<div class="card" style="text-align:center"><h3>🧘 Yoga facial con cronómetro</h3>
+ <div class="plbig">${Math.floor(tot/60)}:${String(tot%60).padStart(2,"0")}</div>
+ <p class="small">10 pasos. El cronómetro avanza solo y suena (3-2-1) al cambiar de paso; en pantalla ves qué hacer y qué sigue.</p>
+ <button class="tile th-c" id="pyStart" style="width:100%;margin-top:8px">▶ Empezar</button></div>
+ <div class="card"><h3>Los pasos</h3><ol class="plsteps">${PIEL_YF.map(x=>`<li><b>${x[0]}</b> · ${x[2]} s<div class="small">${x[1]}</div></li>`).join("")}</ol></div>
+ <div class="card"><h3>⚠️ Para no marcar más las líneas</h3><p class="small">Nada de ejercicios que repitan gestos (fruncir, subir cejas, entrecerrar ojos). La idea es soltar tensión, drenar y masajear. Siempre con aceite, para no tironear la piel.</p></div>`;}
+function pielProd(){const cats=[...new Set(Object.values(PIEL_P).map(p=>p[1]))];
+ return `<div class="card"><h3>🧴 Mis productos</h3><p class="small">Marca lo que tienes ahora. Cuando algo se acabe, tócalo y la rutina usa el otro. Cuando compres algo nuevo (retinoide, vitamina C), márcalo y entra solo en la rutina.</p></div>
+ ${cats.map(c=>`<div class="card"><h3>${c}</h3>${Object.entries(PIEL_P).filter(([k,p])=>p[1]===c).map(([k,p])=>`<div class="plprod"><div><b>${p[0]}</b><div class="small">${p[2]}</div></div><button class="plsw ${pH(k)?"on":""}" data-pk="${k}">${pH(k)?"✓ lo tengo":"no tengo"}</button></div>`).join("")}</div>`).join("")}`;}
+const PIEL_G={l:"🕰 líneas",m:"🟤 manchas",a:"🔴 marcas de acné",p:"⚫ poros",b:"✨ luminosidad",s:"💧 sequedad"};
+// [nombre, nivel para ti, por qué para ti, objetivos, en qué productos, cómo, cuidado, qué buscar]
+const PIEL_ING=[
+["Filtro solar",3,"Tus pecas se oscurecen con el sol y en San Pedro la radiación es extrema. Sin esto, nada más funciona.","lmab",["bloq","stick"],"Todas las mañanas, 2 dedos de largo. Reaplicar afuera.","Con color protege también de la luz visible: mejor para manchas.","FPS 50, ojalá con color."],
+["Retinoide",3,"Es el único ingrediente que trabaja en casi todos tus objetivos a la vez.","lapb",["ret"],"Solo de noche, 2 veces por semana y subir de a poco.","Descama al inicio. No junto con BHA. No en embarazo.","Crema con Retinol 0,2–0,3% o Retinal 0,05%."],
+["Vitamina C",3,"Para tus manchas y pecas, y para el brillo que buscas. Además potencia el bloqueador.","mab",["vitC"],"De mañana, antes de la crema.","Se oxida: si se pone naranja oscuro, ya no sirve. (La de las mascarillas es muy poquita.)","Ascorbic Acid 10–15%, o 3-O-Ethyl Ascorbic Acid si tu piel es sensible."],
+["Niacinamida",2,"Te ayuda con poros y manchas. Ya la tienes de sobra: no necesitas comprar más.","pmab",["ezLimp","ezTon","ezSer","ezCrem"],"Mañana y noche. Combina con todo.","Muy suave.","—"],
+["Ácido hialurónico",2,"El clima de Atacama deshidrata: te deja la piel rellenita y luminosa.","sbl",["anSer","anCrem","ezSer","ezOjos","mask"],"Sobre piel HÚMEDA y siempre con crema encima.","En aire seco, sin crema encima puede resecar.","—"],
+["Ácido salicílico (BHA)",2,"Para tus poros visibles y para prevenir granitos.","pa",["anFoam","ezLimp"],"2 noches por semana.","Reseca si abusas. No la misma noche que el retinoide.","—"],
+["Ácido azelaico",2,"Alternativa a la vitamina C para marcas de acné y manchas, si tu piel es sensible.","mapb",[],"Mañana o noche.","Puede picar los primeros días.","Azelaic Acid 10%."],
+["Ceramidas",2,"Reparan la barrera: útil en clima seco, sobre todo cuando uses retinoide.","s",[],"En tu crema de noche.","Ninguno.","Ceramide NP / AP / EOP en la crema."],
+["Pantenol, aloe, glicerina",1,"Calman e hidratan. Están en casi todos tus productos.","s",["ezLimp","ezTon","ezSer","ezCrem"],"—","—","—"],
+["Jojoba",1,"Para el masaje del yoga facial sin tapar poros.","s",["jojoba"],"2–3 gotas.","—","—"],
+["PDRN",1,"Prometedor para reparación, pero hay pocos estudios en crema. Lo que hace que te guste el sérum Anua es sobre todo el hialurónico.","b",["anSer","anCrem"],"Como cualquier sérum.","No es vegano (viene de salmón).","—"]];
+const PIEL_LV={3:"⭐ Los más importantes para ti",2:"👍 Útiles para ti",1:"🙂 Bien tenerlos, no prioritarios"};
+function pielIng(){return `<div class="card"><h3>🔬 Ingredientes recomendados para ti</h3><p class="small">Ordenados según tus objetivos: ${Object.values(PIEL_G).join(" · ")}. Toca uno para ver cómo usarlo y qué buscar en la etiqueta.</p></div>`+
+ [3,2,1].map(lv=>`<div class="card"><h3>${PIEL_LV[lv]}</h3>${PIEL_ING.filter(x=>x[1]===lv).map(x=>{const tengo=x[4].filter(pH);
+ return `<details class="pling"><summary>${x[0]} ${tengo.length?'<span class="pltag have">lo tienes</span>':'<span class="pltag buy">no lo tienes</span>'}<div class="plwhy">${x[2]}</div><div class="small">${[...x[3]].map(g=>PIEL_G[g]).join(" · ")}</div></summary>
+ ${tengo.length?`<div class="plrow">🧴 <i>Lo tienes en:</i> ${tengo.map(pNm).join(", ")}</div>`:""}
+ <div class="plrow">🕐 <i>Cómo:</i> ${x[5]}</div><div class="plrow">⚠️ <i>Cuidado:</i> ${x[6]}</div>${x[7]!=="—"?`<div class="plrow">🔎 <i>En la etiqueta busca:</i> ${x[7]}</div>`:""}</details>`;}).join("")}</div>`).join("")+
+ `<div class="card"><h3>🛒 Cuando quieras comprar, en orden</h3><div class="plbuy"><div class="plrow"><b>1.</b> Crema con retinoide (noche)</div><div class="plrow"><b>2.</b> Sérum de vitamina C (mañana) · o ácido azelaico si eres sensible</div><div class="plrow"><b>3.</b> Cuando se acabe la crema de noche: una con ceramidas</div></div>
+ <div class="plbuy" style="border-color:#7fb28d"><div class="plrow">🔁 Volver a comprar: sérum Anua, bloqueador con color, jojoba</div><div class="plrow">➖ Opcionales: tónico Ezra, espuma y crema Anua (Ezra las cubre), mascarillas</div></div>
+ <p class="small">👩‍⚕️ Cicatrices con hoyito: las cremas ayudan poco. Si te molestan, dermatóloga (microagujas, láser).</p></div>`;}
+const PIEL_TQ=[["2–3 h después de lavarte la cara sin ponerte nada, ¿cómo la sientes?",[["Tirante o áspera",{s:-2}],["Normal",{s:0}],["Brillo solo en frente y nariz",{s:1}],["Brillante entera",{s:2}]]],
+["¿Cómo se ven tus poros?",[["Casi no se ven",{s:-1}],["Solo en la nariz",{s:0}],["Nariz, frente y mejillas",{s:1}]]],
+["Con un producto nuevo, ¿tu piel se pone roja, pica o arde?",[["Casi nunca",{r:0}],["A veces",{r:1}],["Seguido",{r:2}]]],
+["Después de un día de sol…",[["Me quemo y no me queda nada",{m:0}],["Salen o se oscurecen pecas/manchas",{m:2}],["Me bronceo parejo",{m:1}]]],
+["Cuando un granito se va…",[["No deja marca",{m:0}],["Deja mancha roja o café varias semanas",{m:2}]]],
+["¿Tienes líneas que se notan sin gesticular?",[["No",{a:0}],["Finas, al sonreír o fruncir",{a:1}],["Se notan en reposo",{a:2}]]]];
+function pielCalc(){const t={s:0,r:0,m:0,a:0};PIEL_TQ.forEach((q,i)=>{const v=q[1][pielAns[i]][1];for(const k in v)t[k]+=v[k];});
+ const base=t.s<=-2?"Seca":t.s>=3?"Grasa":t.s>=1?"Mixta":"Normal",ex=[];if(t.r>=1)ex.push("sensible");if(t.m>=2)ex.push("con tendencia a manchas");if(t.a>=1)ex.push("con líneas de expresión");
+ const tip=(base==="Seca"?"Prioriza hidratar y sellar con crema; BHA máximo 2 veces.":base==="Grasa"||base==="Mixta"?"El BHA y la niacinamida te ayudan con poros y brillo.":"Mantén lo básico: limpiar, hidratar, proteger.")+(t.m>=2?" Para tus manchas: bloqueador con color + reaplicar.":"")+(t.r>=1?" Agrega productos nuevos de a uno por semana.":"");
+ return {tipo:base+(ex.length?" · "+ex.join(" · "):""),tip,fecha:todayStr()};}
+function pielTest(){const R=pielD().test;
+ if(R&&!pielRetest)return `<div class="card plres"><p class="small">Tu resultado · ${fmtShort(R.fecha)}</p><h3 style="margin-top:4px">${R.tipo}</h3><p class="small">${R.tip}</p><p class="small" style="margin-top:6px">Clima de Atacama: aunque salgas mixta o grasa, tu piel igual necesita crema.</p></div>
+ <div class="card"><p class="small">El test se hace una vez y queda guardado. La piel cambia con las estaciones, la edad o productos nuevos: puedes repetirlo cuando quieras (sugerencia: cada cambio de estación).</p><button class="tile th-c" id="ptRe" style="width:100%;margin-top:8px">🔄 Repetir test</button></div>`;
+ const all=Object.keys(pielAns).length===PIEL_TQ.length;
+ return `<div class="card"><h3>❓ Test de tipo de piel</h3><p class="small">6 preguntas. Se hace una vez y queda guardado.</p>${PIEL_TQ.map((q,i)=>`<div class="plq"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button class="plopt ${pielAns[i]===j?"on":""}" data-pq="${i}|${j}">${o[0]}</button>`).join("")}</div>`).join("")}
+ <button class="tile th-c" id="ptGo" style="width:100%;margin-top:8px${all?"":";opacity:.4"}" ${all?"":"disabled"}>Ver mi resultado</button>${R?`<button class="edlink" id="ptX" style="display:block;margin:8px auto">cancelar</button>`:""}</div>`;}
+function renderPiel(){
+ const S={rutina:["☀️🌙","Rutina",pielRutina],yoga:["🧘","Yoga facial",pielYoga],prod:["🧴","Productos",pielProd],ing:["🔬","Ingredientes",pielIng],test:["❓","Test",pielTest]};
+ main.innerHTML=`<div class="seg plseg">${Object.entries(S).map(([k,v])=>`<button data-ps="${k}" class="${k===pielSub?"active":""}">${v[0]}<br>${v[1]}</button>`).join("")}</div>${S[pielSub][2]()}`;
+ const q=id=>document.getElementById(id);
+ main.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{pielSub=b.dataset.ps;renderPiel();window.scrollTo(0,0);});
+ main.querySelectorAll("[data-pdia]").forEach(b=>b.onclick=()=>{pielDia=+b.dataset.pdia;renderPiel();});
+ main.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;pielD().have[k]=!pH(k);save();renderPiel();});
+ main.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.pq.split("|").map(Number);pielAns[i]=j;renderPiel();});
+ if(q("pyStart"))q("pyStart").onclick=()=>pielYogaRun(0);
+ if(q("ptRe"))q("ptRe").onclick=()=>{pielRetest=true;pielAns={};renderPiel();};
+ if(q("ptX"))q("ptX").onclick=()=>{pielRetest=false;renderPiel();};
+ if(q("ptGo"))q("ptGo").onclick=()=>{pielD().test=pielCalc();pielRetest=false;pielAns={};save();renderPiel();window.scrollTo(0,0);toast("Guardado ✅");};
+}
+
 /* ---------- NAVEGACIÓN Y LÍNEA DEL CICLO ---------- */
 const CARD_TABS=["caminata","natacion","clase","esc","yogaC"];
 // Página "padre" a la que vuelve la flecha ‹
@@ -2851,6 +3012,7 @@ function renderHoy(){
     ${mrow("plan","map","ic-purple","Planificación",`${PLAN_F[planFase()].e} Fase ${planFase()} · ${PLAN_F[planFase()].n}${planFase()!==2&&BLOCK.n===2?` · semana ${Math.max(1,Math.min(BLOCK.weeks,Math.floor((new Date(todayStr())-new Date(BLOCK.start))/(7*86400000))+1))} de ${BLOCK.weeks}`:''}`)}
     ${mrow("prog","chart-line","ic-teal","Progreso","Medidas, fotos y fuerza")}
     ${mrow("ciclo","moon","ic-pink","Mi ciclo",ci?`Próxima ≈ ${fmtShort(ci.pred[0].mid)}`:'Registra tu día 1')}
+    ${mrow("piel","droplet","ic-amber","Piel",`Esta noche: ${pielNocheTxt(new Date().getDay())}`)}
   </div>`;
   main.querySelectorAll(".mrow[data-go]").forEach(el=>el.onclick=()=>goTab(el.dataset.go));
   bindTop();
