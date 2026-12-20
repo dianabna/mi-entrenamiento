@@ -435,6 +435,20 @@
   .daterow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--ink);box-shadow:var(--shadow)}
   .daterow input{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:14px;font-family:inherit;background:var(--cream);color:var(--ink)}
   .daterow input:focus{outline:none;border-color:var(--terra);background:#fff}
+  /* Pelo */
+  .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .pchip{border:1px solid #ED93B1;background:#fff;color:#72243E;border-radius:16px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .pchip.on{background:#FBEAF0}
+  .pbuy{border-top:1px solid #f1e9de;padding:8px 0;font-size:13.5px}.pbuy:first-of-type{border-top:none}
+  .pok{font-size:12.5px;color:#2f6b3f;margin-top:3px}.pno{font-size:12.5px;color:#a33;margin-top:3px}
+  .psem{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:8px 6px;border-top:1px solid #f1e9de;font-size:13.5px}
+  .psem:first-of-type{border-top:none}.psem.hoy{background:#FBEAF0;border-radius:10px}
+  .ptag{flex:none;font-size:12px;font-weight:700;border-radius:12px;padding:3px 10px}
+  .ptag.sv-si{background:#e6f3ea;color:#2f6b3f}.ptag.sv-cuidado{background:#fdeedd;color:#8a4b12}.ptag.sv-no{background:#fbe1e1;color:#a33}.ptag.sv-probando{background:#eee;color:#666}
+  button.pchip.on:not([class*=sv-]){background:#b5577a;color:#fff;border-color:#b5577a}
+  .pchip.sv-si.on{background:#e6f3ea;border-color:#9fcfab;color:#2f6b3f}.pchip.sv-cuidado.on{background:#fdeedd;border-color:#e0b27a;color:#8a4b12}.pchip.sv-no.on{background:#fbe1e1;border-color:#e09a9a;color:#a33}.pchip.sv-probando.on{background:#eee;border-color:#bbb;color:#555}
+  .pred{color:#a33a2a;font-weight:700;font-size:14.5px;margin:0;line-height:1.6}
+  ul.pcuid{margin:4px 0 0;padding-left:18px}ul.pcuid li{font-size:13px;margin:5px 0;color:#5c4a3e}
   /* Piel */
   .plhead{font-weight:800;font-size:16px;margin:18px 4px 8px;color:#72243E}
   .pltag2{display:inline-block;font-size:11px;font-weight:700;background:#FBEAF0;color:#72243E;border-radius:8px;padding:1px 7px;margin:2px 0}
@@ -1492,7 +1506,7 @@ const KEY="entreno_diana_v1";
 // Bloque de entrenamiento actual: 8 semanas desde el lunes 5 oct 2026, meta 3 gym/semana. Al terminar, toca actualizar la rutina.
 const BLOCK=todayStr()>="2026-11-23"?{start:"2026-11-23",weeks:8,goal:32,n:2}:{start:"2026-10-05",weeks:8,goal:24,n:1};
 const ROUTINES_VERSION=7;   // el plan v8 se aplica con la migración migV8 (cambios puntuales)
-const APP_VERSION="versión 20 dic (5) · cuidado personal";
+const APP_VERSION="versión 20 dic (6) · pelo";
 function todayStr(){return dstr(new Date());}
 function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let data=load();
@@ -2759,6 +2773,7 @@ function fitiaChart(weeks){
 /* ---------- ÍCONOS DEL MENÚ (Tabler Icons, licencia MIT) ---------- */
 const ICO={"map":"<path d=\"M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13\"/><path d=\"M9 4v13\"/><path d=\"M15 7v13\"/>","barbell":"<path d=\"M2 12h1\"/><path d=\"M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2\"/><path d=\"M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\"/><path d=\"M9 12h6\"/><path d=\"M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\"/><path d=\"M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2\"/><path d=\"M22 12h-1\"/>","books":"<path d=\"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\"/><path d=\"M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z\"/><path d=\"M5 8h4\"/><path d=\"M9 16h4\"/><path d=\"M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z\"/><path d=\"M14 9l4 -1\"/><path d=\"M16 16l3.923 -.98\"/>","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\"/><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\"/><path d=\"M9.7 17l4.6 0\"/>","chart-line":"<path d=\"M4 19l16 0\"/><path d=\"M4 15l4 -6l4 2l4 -5l4 4\"/>","hand-stop":"<path d=\"M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5\"/><path d=\"M14 5.5a1.5 1.5 0 0 1 3 0v6.5\"/><path d=\"M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\"/>","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>","moon":"<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z\"/>","mountain":"<path d=\"M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612z\"/><path d=\"M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2\"/>","salad":"<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1z\"/><path d=\"M18.5 11c.351 -1.017 .426 -2.236 .5 -3.714v-1.286h-2.256c-2.83 0 -4.616 .804 -5.64 2.076\"/><path d=\"M5.255 11.008a12.204 12.204 0 0 1 -.255 -2.008v-1h1.755c.98 0 1.801 .124 2.479 .35\"/><path d=\"M8 8l1 -4l4 2.5\"/><path d=\"M13 11v-.5a2.5 2.5 0 1 0 -5 0v.5\"/>","stretching":"<path d=\"M16 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M5 20l5 -.5l1 -2\"/><path d=\"M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2\"/>","swimming":"<path d=\"M16 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M6 11l4 -2l3.5 3l-1.5 2\"/><path d=\"M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25\"/>","trekking":"<path d=\"M12 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M7 21l2 -4\"/><path d=\"M13 21v-4l-3 -3l1 -6l3 4l3 2\"/><path d=\"M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2\"/><path d=\"M17 12v9\"/><path d=\"M16 20h2\"/>","yoga":"<path d=\"M12 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\"/><path d=\"M4 20h4l1.5 -3\"/><path d=\"M17 20l-1 -5h-5l1 -7\"/><path d=\"M4 10l4 -1l4 -1l4 1.5l4 1.5\"/>"};
 ICO.heart="<path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\"/>";ICO.scissors="<path d=\"M6 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M6 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>";
+ICO.sparkles="<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z\"/>";
 ICO.droplet="<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z\"/>";
 function ico(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]||""}</svg>`;}
 function mrow(go,icon,cls,title,sub,id){
@@ -3015,13 +3030,91 @@ function pielTest(){const R=pielD().test;
  const all=Object.keys(pielAns).length===PIEL_TQ.length;
  return `<div class="card"><h3>❓ Test de tipo de piel</h3><p class="small">6 preguntas. Se hace una vez y queda guardado.</p>${PIEL_TQ.map((q,i)=>`<div class="plq"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button class="plopt ${pielAns[i]===j?"on":""}" data-pq="${i}|${j}">${o[0]}</button>`).join("")}</div>`).join("")}
  <button class="tile th-c" id="ptGo" style="width:100%;margin-top:8px${all?"":";opacity:.4"}" ${all?"":"disabled"}>Ver mi resultado</button>${R?`<button class="edlink" id="ptX" style="display:block;margin:8px auto">cancelar</button>`:""}</div>`;}
-let cuidadoSub="piel";
+/* ---------- PELO ---------- */
+const PELO_SEM={0:["🧴","Lavado profundo","Shampoo con sulfatos solo en el cuero cabelludo + mascarilla 15–20 min en vez de acondicionador."],
+ 1:["💧","Solo agua","Si está enredado: ducha con un poco de acondicionador. Si solo está aplastado: rociador + un poco de crema."],
+ 2:["🫧","Shampoo suave","Shampoo sin sulfatos (o co-wash) + acondicionador."],
+ 3:["💧","Solo agua","Si está enredado: ducha con un poco de acondicionador. Si solo está aplastado: rociador + un poco de crema."],
+ 4:["🫧","Shampoo suave","Shampoo sin sulfatos (o co-wash) + acondicionador."],
+ 5:["💧","Solo agua","Si está enredado: ducha con un poco de acondicionador. Si solo está aplastado: rociador + un poco de crema. Si sudaste mucho: shampoo sin sulfatos."],
+ 6:["🌙","Agua + aceite","Agua. En la noche: aceite de almendras con el pelo seco en el largo y las puntas, pelo tomado suelto."]};
+const PELO_TIPOS=["Shampoo","Acondicionador","Crema","Gel","Mascarilla","Aceite","Tratamiento"];
+const PELO_SIRVE=[["si","me sirve"],["cuidado","con cuidado"],["no","no me sirve"],["probando","probando"]];
+const PELO_SEED=[["Crema Naturaloe Rulos Definidos","Crema","después de lavar, debajo del gel","si",""],
+ ["Gel Skala Cachos","Gel","siempre encima de la crema","si","Tiene glicerina: en clima seco nunca solo."],
+ ["Shampoo Herbal Essences","Shampoo","solo domingos (lavado profundo)","cuidado","Tiene sulfatos."],
+ ["Acondicionador Herbal Essences","Acondicionador","días de shampoo","si",""],
+ ["Novex Sonho Meu Recarga Noturna","Tratamiento","1 noche a la semana","si","Protege del calor, no del sol."],
+ ["Crema Cachos de Novela","Crema","de reserva, poca cantidad","cuidado","Puede aplastar."],
+ ["Aceite de jojoba Spacio Natural","Aceite","2–3 gotas en las puntas para sellar","si",""],
+ ["Aceite de almendras dulces","Aceite","antes de lavar / sábado en la noche","probando","Revisar que sea puro."]];
+let peloEdit=null,peloF=null;
+function peloProds(){if(!data.cuidado)data.cuidado={};const c=data.cuidado;
+ if(!c.productos)c.productos=[];
+ if(!c.seeded&&!c.productos.some(p=>p.area==="pelo")){PELO_SEED.forEach((x,i)=>c.productos.push({id:"h"+i,area:"pelo",n:x[0],tipo:x[1],uso:x[2],sirve:x[3],notas:x[4]}));c.seeded=true;}
+ return c.productos.filter(p=>p.area==="pelo");}
+function peloHoy(d){return PELO_SEM[d??new Date().getDay()];}
+function peloFicha(){const f=peloF,chips=(arr,key,lab)=>`<div class="pchips">${arr.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return `<button class="pchip ${f[key]===v?"on":""} ${key==="sirve"?"sv-"+v:""}" data-pf="${key}|${v}">${l}</button>`;}).join("")}</div>`;
+ return `<div class="card plform"><h3>${peloEdit==="new"?"＋ Nuevo producto":"✏️ Editar producto"}</h3>
+ <label>Nombre<input type="text" id="hfN" value="${esc(f.n||"")}"></label>
+ <label>Tipo</label>${chips(PELO_TIPOS,"tipo")}
+ <label>¿Cómo lo uso?<input type="text" id="hfU" value="${esc(f.uso||"")}" placeholder="después de lavar, debajo del gel…"></label>
+ <label>¿Me sirve?</label>${chips(PELO_SIRVE,"sirve")}
+ <label>Notas<textarea id="hfT" rows="2">${esc(f.notas||"")}</textarea></label>
+ <div class="plbtns"><button class="tile th-c" id="hfOk">Guardar</button><button class="tile th-esc" id="hfX">Cancelar</button></div>
+ ${peloEdit!=="new"?`<button class="edlink" id="hfDel" style="display:block;margin:8px auto;color:#a33">🗑 Borrar</button>`:""}</div>`;}
+let peloSub="rutina";
+const PELO_PASOS=[["1 · Lavar",["Shampoo"]],["2 · Acondicionar y tratar",["Acondicionador","Mascarilla","Tratamiento"]],["3 · Definir",["Crema","Gel"]],["4 · Sellar",["Aceite"]]];
+function renderPelo(){const prods=peloProds(),dow=new Date().getDay(),h=peloHoy(dow),L=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+ const tag=v=>{const x=PELO_SIRVE.find(s=>s[0]===v)||PELO_SIRVE[3];return `<span class="ptag sv-${x[0]}">${x[1]}</span>`;};
+ const S={rutina:["📅","Mi rutina"],pelo:["💇","Mi pelo"],prod:["🧴","Productos"]};
+ let body="";
+ if(peloSub==="rutina")body=`<div class="toca">✅ <b>Hoy · ${h[0]} ${h[1]}</b><br>${h[2]}</div>
+ <div class="card"><h3>📅 Mi semana</h3>${[1,2,3,4,5,6,0].map(i=>{const x=PELO_SEM[i];return `<div class="psem ${i===dow?"hoy":""}"><b>${L[i]}</b><div><b>${x[0]} ${x[1]}</b><div class="small">${x[2]}</div></div></div>`;}).join("")}</div>
+ <div class="card"><h3>🌬️ Afuera, siempre</h3><p class="small">Crema → gel → 2–3 gotas de jojoba en las puntas (días de shampoo). Terminar la ducha con agua fría. Sombrero o pañuelo al sol.</p></div>`;
+ else if(peloSub==="pelo")body=`<div class="card"><h3>Cómo es</h3><p class="pred">Ondulado-rizado 2C/3A · Fino-medio · Densidad baja-media · Porosidad media-alta</p></div>
+ <div class="card"><h3>Qué necesita</h3><p class="small">Hidratación liviana y sellar. Se aplasta fácil con productos pesados.</p></div>
+ <div class="card"><h3>Cuidados</h3><ul class="pcuid">
+  <li>Crema → gel → 2–3 gotas de jojoba en las puntas para salir.</li>
+  <li>El gel nunca solo: tiene glicerina y en clima seco reseca.</li>
+  <li>Mascarilla de hidratación 1 vez a la semana (domingo).</li>
+  <li>Reconstrucción (keratina/proteína) 1 vez al mes; si queda tieso, espaciar.</li>
+  <li>Sábado en la noche: aceite de almendras en largo y puntas, pelo tomado suelto.</li>
+  <li>Cada 2 domingos: enjuague con 1 cda de vinagre de manzana en 1 taza de agua.</li>
+  <li>Terminar con agua fría. Sombrero o pañuelo al sol.</li></ul></div>`;
+ else body=`<div class="card"><h3>🧴 Mis productos</h3><p class="small">Ordenados por paso. Toca uno para editarlo o borrarlo.</p></div>
+ ${peloEdit==="new"?"":""}${PELO_PASOS.map(ps=>{const items=prods.filter(p=>ps[1].includes(p.tipo));if(!items.length)return "";
+  return `<div class="card"><h3>Paso ${ps[0]}</h3>${items.map(p=>peloEdit===p.id?peloFicha():`<div class="plprod" data-he="${p.id}"><div><b>${esc(p.n)}</b><div class="pltag2">${esc(p.tipo)}</div>${p.uso?`<div class="small">🕐 ${esc(p.uso)}</div>`:""}${p.notas?`<div class="plnota">💡 ${esc(p.notas)}</div>`:""}</div>${tag(p.sirve)}</div>`).join("")}</div>`;}).join("")}
+ ${peloEdit==="new"?peloFicha():`<button class="addblock" id="hfNew">＋ Agregar producto</button>`}
+ <div class="plhead">💡 Recomendaciones · al comprar</div>
+ <div class="card"><div class="pbuy"><b>Shampoo</b> · busca "low poo" / "sin sulfatos"
+   <div class="pok">✓ Cocamidopropyl Betaine, Coco Glucoside, Decyl Glucoside, Sodium Cocoyl Isethionate</div>
+   <div class="pno">✗ Sodium Lauryl Sulfate, Sodium Laureth Sulfate, Ammonium Lauryl Sulfate</div></div>
+  <div class="pbuy"><b>Crema y mascarilla</b> · busca "ondas", "ondulados", "2ABC", "cabello fino"
+   <div class="pok">✓ aloe · mascarilla de hidratación semanal · reconstrucción (keratina/proteína) 1 vez al mes</div>
+   <div class="pno">✗ "crespos", 3C/4ABC · karité/shea butter entre los primeros ingredientes</div></div>
+  <div class="pbuy"><b>Aceite</b> · almendras dulces o jojoba, puros
+   <div class="pno">✗ Paraffinum liquidum / mineral oil</div></div></div>`;
+ main.innerHTML=cuidadoTop()+`<div class="seg plseg">${Object.entries(S).map(([k,v])=>`<button data-hs="${k}" class="${k===peloSub?"active":""}">${v[0]}<br>${v[1]}</button>`).join("")}</div>`+body;
+ main.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{peloSub=b.dataset.hs;peloEdit=null;peloF=null;renderPelo();window.scrollTo(0,0);});
+ bindCuidadoTop();const q=id=>document.getElementById(id),c=data.cuidado;
+ const keep=()=>{if(!peloF)return;peloF.n=q("hfN").value;peloF.uso=q("hfU").value;peloF.notas=q("hfT").value;};
+ main.querySelectorAll("[data-he]").forEach(el=>el.onclick=()=>{peloEdit=el.dataset.he;peloF={...c.productos.find(p=>p.id===peloEdit)};renderPelo();q("hfN").scrollIntoView({block:"center"});});
+ if(q("hfNew"))q("hfNew").onclick=()=>{peloEdit="new";peloF={tipo:"Crema",sirve:"probando"};renderPelo();q("hfN").focus();};
+ main.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{keep();const [k,v]=b.dataset.pf.split("|");peloF[k]=v;renderPelo();});
+ if(q("hfX"))q("hfX").onclick=()=>{peloEdit=null;peloF=null;renderPelo();};
+ if(q("hfDel"))q("hfDel").onclick=()=>{if(!confirm(`¿Borrar "${peloF.n}"?`))return;c.productos=c.productos.filter(p=>p.id!==peloEdit);peloEdit=null;peloF=null;save();renderPelo();toast("Borrado");};
+ if(q("hfOk"))q("hfOk").onclick=()=>{keep();if(!peloF.n.trim()){toast("Ponle un nombre ✏️");return;}
+  const v={n:peloF.n.trim(),tipo:peloF.tipo,uso:peloF.uso.trim(),sirve:peloF.sirve,notas:peloF.notas.trim()};
+  if(peloEdit==="new")c.productos.push({id:"h"+Date.now().toString(36),area:"pelo",...v});else Object.assign(c.productos.find(p=>p.id===peloEdit),v);
+  peloEdit=null;peloF=null;save();renderPelo();toast("Guardado ✅");};
+}
+let cuidadoSub="pelo";
 function cuidadoTop(){return `<div class="seg cpseg">${[["pelo","Pelo"],["piel","Piel"]].map(([k,v])=>`<button data-cs="${k}" class="${k===cuidadoSub?"active":""}">${v}</button>`).join("")}</div>`;}
 function bindCuidadoTop(){main.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{cuidadoSub=b.dataset.cs;renderCuidado();window.scrollTo(0,0);});}
 function renderCuidado(){
  if(cuidadoSub==="piel")return renderPiel();
- main.innerHTML=cuidadoTop()+`<div class="card"><h3>💇 Pelo</h3><p class="small">Aquí va la rutina de pelo que armaste en la otra sesión. Se suma cuando la traigamos.</p></div>`;
- bindCuidadoTop();}
+ renderPelo();}
 function renderPiel(){
  const S={rutina:["☀️🌙","Rutina",pielRutina],yoga:["🧘","Yoga facial",pielYoga],prod:["🧴","Productos",pielProd],ing:["🔬","Ingredientes",pielIng],test:["❓","Test",pielTest]};
  main.innerHTML=cuidadoTop()+`<div class="seg plseg">${Object.entries(S).map(([k,v])=>`<button data-ps="${k}" class="${k===pielSub?"active":""}">${v[0]}<br>${v[1]}</button>`).join("")}</div>${S[pielSub][2]()}`;
@@ -3099,7 +3192,7 @@ function renderHoy(){
     ${mrow("plan","map","ic-purple","Planificación",`${PLAN_F[planFase()].e} Fase ${planFase()} · ${PLAN_F[planFase()].n}${planFase()!==2&&BLOCK.n===2?` · semana ${Math.max(1,Math.min(BLOCK.weeks,Math.floor((new Date(todayStr())-new Date(BLOCK.start))/(7*86400000))+1))} de ${BLOCK.weeks}`:''}`)}
     ${mrow("prog","chart-line","ic-teal","Progreso","Medidas, fotos y fuerza")}
     ${mrow("ciclo","moon","ic-pink","Mi ciclo",ci?`Próxima ≈ ${fmtShort(ci.pred[0].mid)}`:'Registra tu día 1')}
-    ${mrow("cuidado","heart","ic-amber","Cuidado personal",`Piel esta noche: ${pielNocheTxt(new Date().getDay())}`)}
+    ${mrow("cuidado","sparkles","ic-amber","Cuidado personal",`Pelo · hoy: ${peloHoy()[0]} ${peloHoy()[1].toLowerCase()} · Piel: ${PIEL_NOM[pielNoche(new Date().getDay())][0]}`)}
   </div>`;
   main.querySelectorAll(".mrow[data-go]").forEach(el=>el.onclick=()=>goTab(el.dataset.go));
   bindTop();
